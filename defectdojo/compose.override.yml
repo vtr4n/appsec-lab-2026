@@ -1,0 +1,22 @@
+# Local overrides for DefectDojo's upstream docker-compose.yml.
+# - Web UI on 127.0.0.1 only (8080 is Open Suite's, 8099 ZAP's); no TLS port.
+# - The admin password comes from .env instead of being printed to the logs.
+# - Images pinned to the release in tools/versions instead of "latest".
+services:
+  nginx:
+    image: "registry.defectdojo.com/defectdojo/defectdojo-nginx:${DEFECTDOJO_VERSION}"
+    ports: !override
+      - target: 8080
+        published: "${DD_PORT:-8091}"
+        host_ip: 127.0.0.1
+        protocol: tcp
+  uwsgi:
+    image: "registry.defectdojo.com/defectdojo/defectdojo-django:${DEFECTDOJO_VERSION}"
+  celerybeat:
+    image: "registry.defectdojo.com/defectdojo/defectdojo-django:${DEFECTDOJO_VERSION}"
+  celeryworker:
+    image: "registry.defectdojo.com/defectdojo/defectdojo-django:${DEFECTDOJO_VERSION}"
+  initializer:
+    image: "registry.defectdojo.com/defectdojo/defectdojo-django:${DEFECTDOJO_VERSION}"
+    environment:
+      DD_ADMIN_PASSWORD: "${DD_ADMIN_PASSWORD}"

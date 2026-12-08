@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# Pull the latest CI reports from GitHub and reimport them into the local
+# DefectDojo, so DefectDojo stays private and nothing reaches into this machine.
+#
+#   ./lab import-ci            latest successful static and DAST runs on main
+#   ./lab import-ci --local    the local reports/ directory instead of CI
+#
+# GitHub token: a fine-grained, read-only token for this repository only
+# (permission "Actions: Read"), stored in ~/.config/appsec-lab/github-token
+# with mode 600. Downloading artifacts needs it even for a public repository.
+set -euo pipefail
+
+LAB="$(cd "$(dirname "$0")/.." && pwd)"
+ENV="$LAB/defectdojo/.env"
+REPO="${GITHUB_REPO:-vtr4n/appsec-lab-2026}"
+TOKEN_FILE="${GITHUB_TOKEN_FILE:-$HOME/.config/appsec-lab/github-token}"
+PRODUCT_TYPE="AppSec lab"
+PRODUCT="OWASP Juice Shop"
+
+[[ -f "$ENV" ]] || { echo "No $ENV: run ./lab dojo up first" >&2; exit 1; }
+val() { grep "^$1=" "$ENV" | cut -d= -f2-; }
+DOJO="http://127.0.0.1:$(val DD_PORT)"
+curl -fs -o /dev/null "$DOJO/login" || { echo "DefectDojo is not answering on $DOJO: ./lab dojo up" >&2; exit 1; }
+
+# DefectDojo API token for the admin user (credentials from the private .env)
+DD_TOKEN=$(curl -fs "$DOJO/api/v2/api-token-auth/" \
+  --form-string "username=$(val DD_ADMIN_USER)" --form-string "password=$(val DD_ADMIN_PASSWORD)" | jq -r .token)
+[[ -n "$DD_TOKEN" && "$DD_TOKEN" != null ]] || { echo "Could not get a DefectDojo API token" >&2; exit 1; }
+
+# reimport FILE ENGAGEMENT TEST_TITLE [SCAN_TYPE]
+# Reimport keeps one test per title: new findings are added, ones no longer
+# reported are closed, unchanged ones keep their history and status.
+reimport() {
+  local file="$1" engagement="$2" title="$3" type="${4:-SARIF}" out
+  out=$(curl -s -w '\n%{http_code}' "$DOJO/api/v2/reimport-scan/" \
+    -H "Authorization: Token $DD_TOKEN" \
+    --form-string "scan_type=$type" -F "file=@$file" \
+    --form-string "product_type_name=$PRODUCT_TYPE" --form-string "product_name=$PRODUCT" \
+    --form-string "engagement_name=$engagement" --form-string "test_title=$title" \
+    --form-string "auto_create_context=true" --form-string "close_old_findings=true" \
+    --form-string "deduplication_on_engagement=true" --form-string "minimum_severity=Info" \
+    --form-string "active=true" --form-string "verified=false" \
+    --form-string "scan_date=$(date +%F)")
+  local code="${out##*$'\n'}" body="${out%$'\n'*}"
+  if [[ "$code" == 201 ]]; then
+    printf '  %-28s %s\n' "$title" "$(echo "$body" | jq -r '.statistics as $s | "test \(.test_id): \($s.after.total.total // "?") findings, \($s.after.total.active // "?") active" + (if $s.delta then " (new \($s.delta.created.total.total // 0), closed \($s.delta.closed.total.total // 0), reactivated \($s.delta.reactivated.total.total // 0))" else "" end)' 2>/dev/null || echo ok)"
+  else
+    printf '  %-28s FAILED (HTTP %s): %s\n' "$title" "$code" "$(echo "$body" | head -c 300)" >&2
+    return 1
+  fi
+}
+
+import_dir() {
+  local dir="$1" engagement="$2" f rc=0
+  echo "==> Importing $dir into '$PRODUCT' / '$engagement'"
+  shopt -s nullglob
+  for f in "$dir"/*.sarif; do
+    reimport "$f" "$engagement" "$(basename "$f" .sarif)" || rc=1
+  done
+  return $rc
+}
+
+if [[ "${1:-}" == --local ]]; then
+  import_dir "$LAB/reports" "Local runs"
+  exit
+fi
+
+[[ -f "$TOKEN_FILE" ]] || { echo "No GitHub token at $TOKEN_FILE (see the comment at the top of this script)" >&2; exit 1; }
+[[ "$(stat -c %a "$TOKEN_FILE")" == 600 ]] || { echo "$TOKEN_FILE must be mode 600" >&2; exit 1; }
+GH=(-fsSL -H "Authorization: Bearer $(cat "$TOKEN_FILE")" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
+
+# fetch ARTIFACT_NAME ENGAGEMENT: newest unexpired artifact from a run on main
+fetch() {
+  local name="$1" engagement="$2" art id run dest
+  art=$(curl "${GH[@]}" "https://api.github.com/repos/$REPO/actions/artifacts?name=$name&per_page=20" \
+    | jq -c '[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "main")] | sort_by(.created_at) | last // empty')
+  [[ -n "$art" ]] || { echo "==> No artifact '$name' on main: skipped"; return 0; }
+  id=$(echo "$art" | jq -r .id); run=$(echo "$art" | jq -r .workflow_run.id)
+  dest="$LAB/downloads/ci/$name-$run"
+  if [[ ! -d "$dest" ]]; then
+    mkdir -p "$dest"
+    curl "${GH[@]}" -o "$dest.zip" "https://api.github.com/repos/$REPO/actions/artifacts/$id/zip"
+    unzip -q -o "$dest.zip" -d "$dest" && rm -f "$dest.zip"
+  fi
+  echo "==> $name from run $run ($(echo "$art" | jq -r .created_at))"
+  # Static reports sit at the artifact root, DAST ones too; image comparison is not imported
+  import_dir "$dest" "$engagement"
+}
+
+rc=0
+fetch appsec-static-reports "CI static" || rc=1
+fetch appsec-dast-reports   "CI DAST"   || rc=1
+echo "==> Open $DOJO/product to browse the findings"
+exit $rc

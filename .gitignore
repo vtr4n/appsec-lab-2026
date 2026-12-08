@@ -6,3 +6,5 @@ reports/
 tools/*/
 __pycache__/
 reports-github/
+defectdojo/upstream/
+defectdojo/.env

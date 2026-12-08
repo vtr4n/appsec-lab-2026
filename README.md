@@ -106,6 +106,40 @@ through Node.js security releases instead.
 A VEX statement is a claim others may rely on: write one only with evidence,
 scope it to the exact image digest, and revisit it when the image changes.
 
+## DefectDojo (local)
+
+A local DefectDojo collects every report over time: duplicate handling, status
+per finding, notes, risk acceptance, and reimports that close what is fixed.
+It runs on this machine only; CI results are pulled in, nothing is pushed to it.
+
+```sh
+sudo zypper install podman docker-compose   # once; rootless Podman, no Docker daemon
+./lab dojo up        # first start pulls ~1.5 GB and runs migrations
+./lab import-ci      # latest static and DAST reports from GitHub Actions
+./lab import-ci --local   # or the local reports/ directory
+./lab dojo login     # where the admin password is
+./lab dojo down      # stop (data is kept); ./lab dojo destroy deletes it
+```
+
+- Version pinned in `tools/versions`; the upstream compose file is checked
+  against a pinned SHA-256. `defectdojo/compose.override.yml` binds the UI to
+  `127.0.0.1:8091` (8080 is Open Suite's, 8099 ZAP's), drops the TLS port and
+  pins the images.
+- `./lab dojo setup` writes `defectdojo/.env` (mode 600, git-ignored) with
+  generated secrets, replacing the upstream defaults, which are public. The
+  admin password is set from it, so it is never printed to the logs.
+- docker-compose talks to Podman through the user's `podman.socket`.
+- `./lab import-ci` needs a fine-grained GitHub token for this repository only,
+  with "Actions: Read", in `~/.config/appsec-lab/github-token` (mode 600):
+  downloading artifacts needs authentication even for a public repository.
+- Each report becomes one test (named after the file) in the engagements
+  "CI static" and "CI DAST" of the product "OWASP Juice Shop". Reimports add
+  new findings, close those no longer reported and keep the rest's history.
+
+The gate and DefectDojo do different jobs: the gate decides whether a build
+passes, with exceptions reviewed in git; DefectDojo is where findings are
+triaged and tracked over time.
+
 ## Custom Semgrep rules
 
 `rules/semgrep/` has three rules, each with a test file (`./lab test-rules`):

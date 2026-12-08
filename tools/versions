@@ -30,3 +30,8 @@ CHECKOV_VERSION=3.4.14
 JUICE_SHOP_VERSION=20.5.0
 JUICE_SHOP_MD5=a2601b603b820be00f226cc40fcaab28
 JUICE_SHOP_SHA256=555199de5c06cbc7eae3dbbe9d7d30ba37b2ef6c088ad77d6c4c08812322109d
+
+# DefectDojo (run locally with Podman + docker-compose; see scripts/dojo.sh).
+# The compose file's SHA-256 was pinned on first download, 2026-12-08.
+DEFECTDOJO_VERSION=3.6.0
+DEFECTDOJO_COMPOSE_SHA256=73e404ea288f7474af49580ab9f77470c853038bed8bbb4cc80f17e03d4c1768
