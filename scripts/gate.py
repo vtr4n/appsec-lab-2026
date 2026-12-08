@@ -122,7 +122,10 @@ def findings(report_dir):
                 msg = ((res.get("message") or {}).get("text") or "").strip()
                 # Fingerprint: tool, rule, file and the flagged code when the
                 # tool gives it (survives lines moving), else the line number.
-                anchor = " ".join(snippet.split()) if snippet else str(line)
+                # A redacted snippet (gitleaks --redact) is the same for every
+                # secret, so it cannot tell two findings apart: use the line.
+                norm = " ".join(snippet.split())
+                anchor = norm if norm and norm != "REDACTED" else str(line)
                 fp = hashlib.sha256(f"{tool}|{rule_id}|{uri}|{anchor}".encode()).hexdigest()[:16]
                 out.append({
                     "id": fp, "tool": tool, "rule": rule_id, "location": f"{uri}:{line}" if line else uri,
