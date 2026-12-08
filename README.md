@@ -136,6 +136,23 @@ sudo zypper install podman docker-compose   # once; rootless Podman, no Docker d
   "CI static" and "CI DAST" of the product "OWASP Juice Shop". Reimports add
   new findings, close those no longer reported and keep the rest's history.
 
+Each import sends its context: commit, branch, CI run (with link) and the
+Juice Shop version, shown per row in a test's Import History. Local imports
+send the lab's own commit, with "-dirty" if there are uncommitted changes.
+
+To record how findings were fixed, on the findings themselves:
+
+```sh
+./lab dojo remediate 899 900 --pr 1 --commit b66fc63 \
+  --patch patches/juice-shop-src/0001-search-sqli-bound-parameters.patch \
+  --note "What was changed and how it was verified"
+```
+
+This adds a note (with pull request and commit links), attaches the patches
+(as `.patch.txt`: DefectDojo does not accept `.patch`) and adds the pull
+request to References. Notes and files survive reimports; running it again
+adds nothing twice.
+
 The gate and DefectDojo do different jobs: the gate decides whether a build
 passes, with exceptions reviewed in git; DefectDojo is where findings are
 triaged and tracked over time.
@@ -160,6 +177,8 @@ Workflow, as done for `0001-search-sqli-bound-parameters.patch`:
 4. Save the fix as patches, remove the fixed findings from
    `.security-baseline.json`, and open a pull request. Without the patch the
    gate now fails, so the bug cannot quietly come back.
+5. After the merge, `./lab import-ci` closes the findings in "CI static", and
+   `./lab dojo remediate` records the fix, PR and evidence on each of them.
 
 The search SQL injection fix closed three findings: two Semgrep rules
 (including the lab's own `lab.sql-query-template-literal`) and ZAP's SQL

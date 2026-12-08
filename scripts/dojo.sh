@@ -98,5 +98,6 @@ cmd_destroy() {
 sub="${1:-status}"; shift || true
 case "$sub" in
   setup|up|down|status|logs|login|destroy) "cmd_$sub" "$@" ;;
-  *) echo "usage: ./lab dojo setup|up|down|status|logs [service]|login|destroy" >&2; exit 2 ;;
+  remediate) exec "$LAB/scripts/dojo-remediate.sh" "$@" ;;
+  *) echo "usage: ./lab dojo setup|up|down|status|logs [service]|login|destroy|remediate ID... --note ..." >&2; exit 2 ;;
 esac

@@ -27,6 +27,12 @@ DD_TOKEN=$(curl -fs "$DOJO/api/v2/api-token-auth/" \
   --form-string "username=$(val DD_ADMIN_USER)" --form-string "password=$(val DD_ADMIN_PASSWORD)" | jq -r .token)
 [[ -n "$DD_TOKEN" && "$DD_TOKEN" != null ]] || { echo "Could not get a DefectDojo API token" >&2; exit 1; }
 
+# Pipeline context sent with every import, shown in each test's Import History:
+# which commit, branch and CI run produced the report. Set by fetch() for CI
+# artifacts; for --local, the lab's own commit (it pins the target and patches).
+CTX_COMMIT="" CTX_BRANCH="" CTX_BUILD="" CTX_URI=""
+source "$LAB/tools/versions"
+
 # reimport FILE ENGAGEMENT TEST_TITLE [SCAN_TYPE]
 # Reimport keeps one test per title: new findings are added, ones no longer
 # reported are closed, unchanged ones keep their history and status.
@@ -40,7 +46,12 @@ reimport() {
     --form-string "auto_create_context=true" --form-string "close_old_findings=true" \
     --form-string "deduplication_on_engagement=true" --form-string "minimum_severity=Info" \
     --form-string "active=true" --form-string "verified=false" \
-    --form-string "scan_date=$(date +%F)")
+    --form-string "scan_date=$(date +%F)" \
+    --form-string "version=juice-shop $JUICE_SHOP_VERSION" \
+    ${CTX_COMMIT:+--form-string "commit_hash=$CTX_COMMIT"} \
+    ${CTX_BRANCH:+--form-string "branch_tag=$CTX_BRANCH"} \
+    ${CTX_BUILD:+--form-string "build_id=$CTX_BUILD"} \
+    ${CTX_URI:+--form-string "source_code_management_uri=$CTX_URI"})
   local code="${out##*$'\n'}" body="${out%$'\n'*}"
   if [[ "$code" == 201 ]]; then
     printf '  %-28s %s\n' "$title" "$(echo "$body" | jq -r '.statistics as $s | "test \(.test_id): \($s.after.total.total // "?") findings, \($s.after.total.active // "?") active" + (if $s.delta then " (new \($s.delta.created.total.total // 0), closed \($s.delta.closed.total.total // 0), reactivated \($s.delta.reactivated.total.total // 0))" else "" end)' 2>/dev/null || echo ok)"
@@ -61,6 +72,10 @@ import_dir() {
 }
 
 if [[ "${1:-}" == --local ]]; then
+  CTX_COMMIT="$(git -C "$LAB" rev-parse HEAD 2>/dev/null || true)"
+  [[ -n "$CTX_COMMIT" && -n "$(git -C "$LAB" status --porcelain 2>/dev/null)" ]] && CTX_COMMIT="$CTX_COMMIT-dirty"
+  CTX_BRANCH="$(git -C "$LAB" branch --show-current 2>/dev/null || true) (local)"
+  CTX_BUILD="local $(date +%FT%T)"
   import_dir "$LAB/reports" "Local runs"
   exit
 fi
@@ -82,7 +97,11 @@ fetch() {
     curl "${GH[@]}" -o "$dest.zip" "https://api.github.com/repos/$REPO/actions/artifacts/$id/zip"
     unzip -q -o "$dest.zip" -d "$dest" && rm -f "$dest.zip"
   fi
-  echo "==> $name from run $run ($(echo "$art" | jq -r .created_at))"
+  CTX_COMMIT=$(echo "$art" | jq -r .workflow_run.head_sha)
+  CTX_BRANCH=$(echo "$art" | jq -r .workflow_run.head_branch)
+  CTX_BUILD="github-actions run $run (https://github.com/$REPO/actions/runs/$run)"
+  CTX_URI="https://github.com/$REPO/commit/$CTX_COMMIT"
+  echo "==> $name from run $run, commit ${CTX_COMMIT:0:7} on $CTX_BRANCH ($(echo "$art" | jq -r .created_at))"
   # Static reports sit at the artifact root, DAST ones too; image comparison is not imported
   import_dir "$dest" "$engagement"
 }
