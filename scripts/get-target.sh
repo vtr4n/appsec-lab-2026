@@ -18,18 +18,38 @@ else
     https://github.com/juice-shop/juice-shop.git "$src"
 fi
 
+# Our fixes to Juice Shop, as patches: patches/juice-shop-src/*.patch for the
+# source (static scans), patches/juice-shop-run/*.patch for the prebuilt
+# release (DAST). The source is reset to the pinned tag first, so the result
+# is always "upstream + our patches" and nothing else.
+shopt -s nullglob
+src_patches=("$LAB"/patches/juice-shop-src/*.patch)
+run_patches=("$LAB"/patches/juice-shop-run/*.patch)
+git -C "$src" checkout -q -- . && git -C "$src" clean -fdq
+for p in "${src_patches[@]}"; do
+  { git -C "$src" apply --whitespace=nowarn "$p" && git -C "$src" apply --check --reverse "$p"; } \
+    || { echo "Patch $(basename "$p") did not apply to the source" >&2; exit 1; }
+  echo "==> Applied $(basename "$p") to the source"
+done
+
 run="$LAB/targets/juice-shop-run"
-if [[ -f "$run/.version" ]] && [[ "$(cat "$run/.version")" == "$V" ]]; then
-  echo "==> Juice Shop release $V already unpacked"
+want="$V $(cat /dev/null "${run_patches[@]}" | sha256sum | cut -d' ' -f1)"
+if [[ -f "$run/.version" ]] && [[ "$(cat "$run/.version")" == "$want" ]]; then
+  echo "==> Juice Shop release $V already unpacked with the current patches"
   exit 0
 fi
 
 name="juice-shop-${V}_node24_linux_x64.tgz"
 dl="$LAB/downloads/juice-shop-$V"
-rm -rf "$dl"; mkdir -p "$dl"
-echo "==> Downloading $name"
-curl -fsSL --retry 3 -o "$dl/$name" \
-  "https://github.com/juice-shop/juice-shop/releases/download/v$V/$name"
+if [[ -n "${JUICE_SHOP_SHA256:-}" ]] && [[ -f "$dl/$name" ]] \
+   && echo "$JUICE_SHOP_SHA256  $dl/$name" | sha256sum -c --status; then
+  echo "==> Using the verified download $dl/$name"
+else
+  rm -rf "$dl"; mkdir -p "$dl"
+  echo "==> Downloading $name"
+  curl -fsSL --retry 3 -o "$dl/$name" \
+    "https://github.com/juice-shop/juice-shop/releases/download/v$V/$name"
+fi
 
 if [[ -n "${JUICE_SHOP_SHA256:-}" ]]; then
   echo "$JUICE_SHOP_SHA256  $dl/$name" | sha256sum -c --status \
@@ -44,5 +64,16 @@ fi
 
 rm -rf "$run"; mkdir -p "$run"
 tar -xzf "$dl/$name" -C "$run" --strip-components=1
-echo "$V" > "$run/.version"
+# Apply from the lab root with an explicit --directory: run from inside a
+# subfolder of a git repository, git apply would treat the paths as relative
+# to the repository root and silently skip them. The reverse check then proves
+# each patch really landed.
+rel="${run#"$LAB"/}"
+for p in "${run_patches[@]}"; do
+  ( cd "$LAB" && git apply --directory="$rel" --whitespace=nowarn "$p" \
+      && git apply --directory="$rel" --check --reverse "$p" ) \
+    || { echo "Patch $(basename "$p") did not apply to the release" >&2; exit 1; }
+  echo "==> Applied $(basename "$p") to the release"
+done
+echo "$want" > "$run/.version"
 echo "==> Unpacked into $run"

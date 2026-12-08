@@ -1838,17 +1838,6 @@
       "expires": "2027-03-08"
     },
     {
-      "id": "f6130fa664181f05",
-      "tool": "Semgrep OSS",
-      "rule": "javascript.sequelize.security.audit.sequelize-injection-express.express-sequelize-injection",
-      "location": "routes/search.ts:23",
-      "severity": "high",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
       "id": "efef6473191a89a5",
       "tool": "Semgrep OSS",
       "rule": "lab.request-data-to-code-execution",
@@ -1897,17 +1886,6 @@
       "tool": "Semgrep OSS",
       "rule": "lab.sql-query-template-literal",
       "location": "routes/login.ts:34",
-      "severity": "high",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
-      "id": "e25f7ea1fffc2091",
-      "tool": "Semgrep OSS",
-      "rule": "lab.sql-query-template-literal",
-      "location": "routes/search.ts:23",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
       "owner": "appsec",
@@ -5044,17 +5022,6 @@
       "rule": "2",
       "location": "http://127.0.0.1:3000/rest/admin/application-configuration:1",
       "severity": "low",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
-      "id": "ac9e53fcad3cacbe",
-      "tool": "ZAP",
-      "rule": "40018",
-      "location": "http://127.0.0.1:3000/rest/products/search?q=%27%28:1",
-      "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
       "owner": "appsec",
       "accepted": "2026-12-08",
