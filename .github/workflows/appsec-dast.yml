@@ -48,11 +48,19 @@ jobs:
         if: always()
         run: cat reports/summary.md >> "$GITHUB_STEP_SUMMARY" || true
 
+      # Code scanning rejects http(s) locations, so upload a copy with each URL
+      # turned into a dast/<host>/<path> pseudo path; the gate keeps using zap.sarif.
+      - name: Convert SARIF for code scanning
+        if: always() && hashFiles('reports/zap.sarif') != ''
+        run: |
+          mkdir -p reports-github
+          python3 -I scripts/sarif-for-github.py reports/zap.sarif reports-github/zap.sarif
+
       - name: Upload SARIF to code scanning
-        if: always() && github.event.repository.visibility == 'public'
+        if: always() && github.event.repository.visibility == 'public' && hashFiles('reports-github/zap.sarif') != ''
         uses: github/codeql-action/upload-sarif@v4
         with:
-          sarif_file: reports/zap.sarif
+          sarif_file: reports-github/zap.sarif
           category: dast
 
       - name: Keep reports

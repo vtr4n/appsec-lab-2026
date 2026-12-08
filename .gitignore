@@ -5,3 +5,4 @@ targets/
 reports/
 tools/*/
 __pycache__/
+reports-github/
