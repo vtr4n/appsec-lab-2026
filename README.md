@@ -66,7 +66,8 @@ it has a paid Prisma Cloud key).
 `./lab image` scans the images listed in `images/images.txt` straight from
 their registries (Trivy with `--image-src remote`, Grype with `registry:`), so
 no Docker or Podman is needed. Every image is pinned by digest. It writes
-`reports/images/comparison.md`; only images with role `gate` (the official
+`reports/images/comparison.md`; `./lab digests` reports which pinned tags
+have moved to a newer image since they were pinned. Only images with role `gate` (the official
 Juice Shop image) feed the gate, and `./lab static` scans just those.
 
 First comparison (2026-12-08, Trivy; unique vulnerability/package pairs):
@@ -153,6 +154,11 @@ Two GitHub Actions workflows call the same `./lab` commands as a local run:
   demand. Runs the Semgrep rule tests, `./lab static` and the gate.
 - `.github/workflows/appsec-dast.yml` (DAST): weekly and on demand, because it
   takes about 10 minutes. Starts Juice Shop inside the job and runs the ZAP plan.
+- `.github/workflows/appsec-images.yml` (image report): weekly, on demand and
+  when `images/` or `vex/` change. Scans all images in `images/images.txt`,
+  writes the comparison table to the run page, and reports pinned digests whose
+  tags have moved (`./lab digests`; a moved tag also shows as a warning). It
+  does not gate: the Juice Shop image is gated by the static workflow.
 
 Both write the gate summary to the run page, keep `reports/` as an artifact for
 30 days and, in a public repository, upload the SARIF files to code scanning

@@ -1,0 +1,56 @@
+# Weekly image report: scans every image in images/images.txt (the official
+# Juice Shop image and the candidate base images), publishes the comparison
+# table, and reports pinned digests whose tags have moved. It does not feed the
+# gate: the Juice Shop image is gated by appsec.yml (./lab static).
+name: appsec-images
+on:
+  schedule:
+    - cron: "29 6 * * 1"
+  workflow_dispatch:
+  push:
+    paths:
+      - images/**
+      - vex/**
+      - scripts/image-compare.py
+      - scripts/check-digests.py
+      - .github/workflows/appsec-images.yml
+
+permissions:
+  contents: read
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cache pinned tools
+        uses: actions/cache@v6
+        with:
+          path: |
+            bin
+            downloads
+            tools/*/
+          key: lab-tools-static-${{ runner.os }}-${{ hashFiles('tools/versions', 'scripts/install-tools.sh') }}
+
+      - name: Install tools (checksums verified, ZAP skipped)
+        run: SKIP_ZAP=1 ./lab install
+
+      - name: Check pinned digests
+        run: ./lab digests --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Scan all images
+        run: ./lab image
+
+      - name: Comparison table
+        if: always()
+        run: cat reports/images/comparison.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Keep reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: appsec-image-reports
+          path: reports/images/
+          retention-days: 90

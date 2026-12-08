@@ -139,6 +139,8 @@ cmd_image() {
   python3 -I "$LAB/scripts/image-compare.py" "$LAB/images/images.txt" "$REPORTS/images"
 }
 
+cmd_digests() { python3 -I "$LAB/scripts/check-digests.py" "$LAB/images/images.txt" "$@"; }
+
 cmd_gate()  { step "Gate (fail on $FAIL_ON+ not in baseline)"; python3 -I "$LAB/scripts/gate.py" check "$REPORTS" "$BASELINE" --fail-on "$FAIL_ON" --root "$TARGET_SRC"; }
 cmd_accept() { python3 -I "$LAB/scripts/gate.py" accept "$REPORTS" "$BASELINE" --root "$TARGET_SRC" "$@"; }
 cmd_truth() { python3 -I "$LAB/scripts/ground-truth.py" "$TARGET_SRC" "$REPORTS"; }
@@ -186,6 +188,7 @@ Scans (reports go to reports/, all SARIF)
                  scan the images in images/images.txt from their registries (no
                  Docker needed); writes reports/images/comparison.md, and the
                  "gate" image's findings go to the gate. Uses vex/openvex.json if present
+  digests        report which pinned images in images/images.txt have a newer digest
   static         secrets + sast + deps + iac + image --gate + gate   (what CI runs)
   all            static + dast + gate                  (about 20 minutes)
 
@@ -206,7 +209,7 @@ EOF
 
 cmd="${1:-help}"; shift || true
 case "$cmd" in
-  install|target|secrets|sast|deps|iac|dast|image|static|all|gate|accept|truth|serve|hooks|help) "cmd_$cmd" "$@" ;;
+  install|target|secrets|sast|deps|iac|dast|image|digests|static|all|gate|accept|truth|serve|hooks|help) "cmd_$cmd" "$@" ;;
   test-rules) cmd_test_rules ;;
   *) echo "Unknown command: $cmd" >&2; cmd_help; exit 2 ;;
 esac
