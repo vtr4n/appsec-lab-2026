@@ -25,6 +25,9 @@ fi
 shopt -s nullglob
 src_patches=("$LAB"/patches/juice-shop-src/*.patch)
 run_patches=("$LAB"/patches/juice-shop-run/*.patch)
+# Whole-package replacements for the release: patches/juice-shop-run/modules/<pkg>/
+# holds a package.json and a package-lock.json (versions and integrity hashes).
+run_modules=("$LAB"/patches/juice-shop-run/modules/*/)
 git -C "$src" checkout -q -- . && git -C "$src" clean -fdq
 for p in "${src_patches[@]}"; do
   { git -C "$src" apply --whitespace=nowarn "$p" && git -C "$src" apply --check --reverse "$p"; } \
@@ -33,7 +36,7 @@ for p in "${src_patches[@]}"; do
 done
 
 run="$LAB/targets/juice-shop-run"
-want="$V $(cat /dev/null "${run_patches[@]}" | sha256sum | cut -d' ' -f1)"
+want="$V $(cat /dev/null "${run_patches[@]}" "${run_modules[@]/%/package-lock.json}" | sha256sum | cut -d' ' -f1)"
 if [[ -f "$run/.version" ]] && [[ "$(cat "$run/.version")" == "$want" ]]; then
   echo "==> Juice Shop release $V already unpacked with the current patches"
   exit 0
@@ -74,6 +77,25 @@ for p in "${run_patches[@]}"; do
       && git apply --directory="$rel" --check --reverse "$p" ) \
     || { echo "Patch $(basename "$p") did not apply to the release" >&2; exit 1; }
   echo "==> Applied $(basename "$p") to the release"
+done
+# Replace whole packages: npm ci installs the pinned lockfile (exact versions,
+# integrity hashes checked, no install scripts) in a temporary folder; the
+# package then replaces the release's copy, with its dependencies nested inside
+# it, so nothing else in the release changes.
+for m in "${run_modules[@]}"; do
+  pkg=$(basename "$m"); tmp=$(mktemp -d)
+  cp "$m/package.json" "$m/package-lock.json" "$tmp/"
+  ( cd "$tmp" && npm ci --ignore-scripts --no-audit --no-fund --loglevel=error >/dev/null ) \
+    || { rm -rf "$tmp"; echo "npm ci failed for module $pkg" >&2; exit 1; }
+  rm -rf "$run/node_modules/$pkg"
+  mv "$tmp/node_modules/$pkg" "$run/node_modules/$pkg"
+  mkdir -p "$run/node_modules/$pkg/node_modules"
+  for d in "$tmp"/node_modules/*; do
+    [[ "$(basename "$d")" == .bin ]] && continue
+    mv "$d" "$run/node_modules/$pkg/node_modules/"
+  done
+  rm -rf "$tmp"
+  echo "==> Replaced $pkg in the release with $(jq -r .version "$run/node_modules/$pkg/package.json")"
 done
 echo "$want" > "$run/.version"
 echo "==> Unpacked into $run"

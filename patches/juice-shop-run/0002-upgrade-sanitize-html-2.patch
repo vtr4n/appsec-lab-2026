@@ -1,0 +1,29 @@
+Declare sanitize-html 2.18.2 in the release's package.json
+
+Juice Shop checks at startup that installed packages match package.json
+("Dependencies in ./package.json are not rightly satisfied") and exits
+otherwise. The package itself is replaced from modules/sanitize-html/;
+see patches/juice-shop-src/0002-upgrade-sanitize-html-2.patch.
+
+diff --git a/package.json b/package.json
+index e570c7f..676cadd 100644
+--- a/package.json
++++ b/package.json
+@@ -132,7 +132,7 @@
+     "proxy-agent": "^8.0.2",
+     "pug": "^3.0.3",
+     "sanitize-filename": "^1.6.3",
+-    "sanitize-html": "1.4.2",
++    "sanitize-html": "2.18.2",
+     "semver": "^7.6.3",
+     "sequelize": "^6.37.3",
+     "serve-index": "^1.9.1",
+@@ -170,7 +170,7 @@
+     "@types/node": "^26.0.1",
+     "@types/pdfkit": "^0.10.6",
+     "@types/pug": "^2.0.10",
+-    "@types/sanitize-html": "^1.27.2",
++    "@types/sanitize-html": "^2.16.2",
+     "@types/semver": "^7.5.8",
+     "@types/sequelize": "^4.28.20",
+     "@types/serve-index": "^1.9.4",
