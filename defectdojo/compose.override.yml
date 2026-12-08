@@ -2,6 +2,10 @@
 # - Web UI on 127.0.0.1 only (8080 is Open Suite's, 8099 ZAP's); no TLS port.
 # - The admin password comes from .env instead of being printed to the logs.
 # - Images pinned to the release in tools/versions instead of "latest".
+# - SARIF findings are matched only on their fingerprint: ./lab import-ci stamps
+#   every result with the gate's fingerprint (gate.py stamp). DefectDojo's
+#   default for SARIF also accepts a hash match, which ignores the column, so
+#   two secrets on one line both matched the same finding and one was closed.
 services:
   nginx:
     image: "registry.defectdojo.com/defectdojo/defectdojo-nginx:${DEFECTDOJO_VERSION}"
@@ -12,10 +16,16 @@ services:
         protocol: tcp
   uwsgi:
     image: "registry.defectdojo.com/defectdojo/defectdojo-django:${DEFECTDOJO_VERSION}"
+    environment:
+      DD_DEDUPLICATION_ALGORITHM_PER_PARSER: '{"SARIF": "unique_id_from_tool"}'
   celerybeat:
     image: "registry.defectdojo.com/defectdojo/defectdojo-django:${DEFECTDOJO_VERSION}"
+    environment:
+      DD_DEDUPLICATION_ALGORITHM_PER_PARSER: '{"SARIF": "unique_id_from_tool"}'
   celeryworker:
     image: "registry.defectdojo.com/defectdojo/defectdojo-django:${DEFECTDOJO_VERSION}"
+    environment:
+      DD_DEDUPLICATION_ALGORITHM_PER_PARSER: '{"SARIF": "unique_id_from_tool"}'
   initializer:
     image: "registry.defectdojo.com/defectdojo/defectdojo-django:${DEFECTDOJO_VERSION}"
     environment:

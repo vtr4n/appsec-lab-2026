@@ -19,7 +19,9 @@ import datetime as dt
 import hashlib
 import json
 import pathlib
+import re
 import sys
+import urllib.parse
 
 SEVERITIES = ["info", "low", "medium", "high", "critical"]
 RANK = {s: i for i, s in enumerate(SEVERITIES)}
@@ -41,6 +43,11 @@ def normalize_uri(uri):
         # machine-specific part so fingerprints match across machines and CI.
         return re.sub(r"/[^?#]*?/targets/[^/?#]+/", "/<target>/", uri, count=1)
     uri = re.sub(r"^file://", "", uri)
+    # Anything under targets/<name>/ is relative to that target, wherever the
+    # lab lives (this machine, a CI runner): drop the machine-specific prefix.
+    m = re.search(r"(?:^|/)targets/[^/]+/(.+)$", uri)
+    if m:
+        return m.group(1)
     if ROOT is None or not uri:
         return uri
     p = pathlib.Path(uri)
@@ -98,8 +105,69 @@ def location(result):
     return uri, region.get("startLine"), snippet
 
 
-def findings(report_dir):
-    out = []
+# Package identity in dependency scanners' messages. Their locations are not
+# enough: every Grype/OSV finding points at package-lock.json line 1 and every
+# Trivy OS finding at the image, so without the package the same CVE in two
+# packages (or two versions of one) would collapse into one fingerprint.
+PACKAGE_PATTERNS = [
+    re.compile(r"Package: (\S+)\s*\n\s*Installed Version: (\S+)"),   # Trivy
+    re.compile(r"package: ([^,\s]+), version (\S+)"),                  # Grype
+    re.compile(r"Package '([^']+)'"),                                   # OSV (name@version)
+]
+
+
+def package_of(message):
+    for pat in PACKAGE_PATTERNS:
+        m = pat.search(message)
+        if m:
+            return "@".join(g for g in m.groups() if g)
+    return ""
+
+
+def zap_location(uri, rule_id):
+    """ZAP reports each alert on a sample of URLs that changes between crawls.
+    Passive rules (ids below 20000: headers, CORS, disclosure) describe the
+    site, so they are identified by host; active rules (injection and so on)
+    by host and path, without the query string."""
+    u = urllib.parse.urlsplit(uri)
+    site = f"{u.scheme}://{u.netloc}"
+    try:
+        passive = int(rule_id) < 20000
+    except ValueError:
+        passive = False
+    return site if passive else site + (u.path or "/")
+
+
+def identify(tool, rule_id, res):
+    """Return (fingerprint, display location) for one SARIF result."""
+    uri, line, snippet = location(res)
+    msg = ((res.get("message") or {}).get("text") or "")
+    if tool == "ZAP":
+        loc = zap_location(uri, rule_id)
+        return hashlib.sha256(f"{tool}|{rule_id}|{loc}".encode()).hexdigest()[:16], loc
+    # Anchor: the flagged code when the tool gives it (survives lines moving),
+    # else the package for dependency findings, else the line number.
+    # A redacted snippet (gitleaks --redact) is the same for every secret.
+    norm = " ".join(snippet.split())
+    pkg = package_of(msg)
+    if norm and norm != "REDACTED":
+        anchor = norm
+    elif pkg:
+        anchor = "pkg:" + pkg
+    else:
+        # Line plus column: two secrets on one line are two findings.
+        locs = res.get("locations") or [{}]
+        col = ((locs[0].get("physicalLocation") or {}).get("region") or {}).get("startColumn")
+        anchor = f"{line}:{col}" if col and col != 1 else str(line)
+    fp = hashlib.sha256(f"{tool}|{rule_id}|{uri}|{anchor}".encode()).hexdigest()[:16]
+    shown = f"{uri}:{line}" if line else uri
+    if pkg:
+        shown += f" ({pkg})"
+    return fp, shown
+
+
+def iter_results(report_dir):
+    """Yield (path, doc, run, result, finding) for every result in REPORT_DIR."""
     for path in sorted(pathlib.Path(report_dir).glob("*.sarif")):
         try:
             doc = json.loads(path.read_text())
@@ -114,28 +182,58 @@ def findings(report_dir):
                 raw_rule_id = res.get("ruleId") or ""
                 rule = rules.get(raw_rule_id)
                 rule_id = normalize_rule(raw_rule_id)
-                if rule is None and isinstance(res.get("ruleIndex"), int):  # noqa
+                if rule is None and isinstance(res.get("ruleIndex"), int):
                     lst = driver.get("rules", []) or []
                     if res["ruleIndex"] < len(lst):
                         rule = lst[res["ruleIndex"]]
-                uri, line, snippet = location(res)
+                fp, shown = identify(tool, rule_id, res)
                 msg = ((res.get("message") or {}).get("text") or "").strip()
-                # Fingerprint: tool, rule, file and the flagged code when the
-                # tool gives it (survives lines moving), else the line number.
-                # A redacted snippet (gitleaks --redact) is the same for every
-                # secret, so it cannot tell two findings apart: use the line.
-                norm = " ".join(snippet.split())
-                anchor = norm if norm and norm != "REDACTED" else str(line)
-                fp = hashlib.sha256(f"{tool}|{rule_id}|{uri}|{anchor}".encode()).hexdigest()[:16]
-                out.append({
-                    "id": fp, "tool": tool, "rule": rule_id, "location": f"{uri}:{line}" if line else uri,
+                yield path, doc, run, res, {
+                    "id": fp, "tool": tool, "rule": rule_id, "location": shown,
                     "severity": severity(tool, rule, res), "message": msg.splitlines()[0][:160] if msg else "",
-                })
-    # The same finding reported twice in one run counts once.
+                }
+
+
+def findings(report_dir):
+    # The same finding reported twice counts once.
     uniq = {}
-    for f in out:
+    for *_, f in iter_results(report_dir):
         uniq.setdefault(f["id"], f)
     return list(uniq.values())
+
+
+def cmd_stamp(args):
+    """Write copies of the reports into OUT_DIR in which every result carries
+    the gate's fingerprint as its SARIF fingerprint ("appsecLab/v1") and
+    repeated findings are dropped. DefectDojo's SARIF importer matches on that
+    fingerprint, so DefectDojo and the gate agree on what "the same finding"
+    is, and rewording in a scanner's database no longer opens a new finding."""
+    out = pathlib.Path(args.out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    docs, seen, kept, dropped = {}, set(), 0, 0
+    keep = {}
+    for path, doc, run, res, f in iter_results(args.report_dir):
+        docs[path] = doc
+        if f["id"] in seen:
+            dropped += 1
+            continue
+        seen.add(f["id"])
+        res["fingerprints"] = {"appsecLab/v1": f["id"]}
+        # Show the same clean path in DefectDojo for local and CI imports
+        # (not /home/runner/work/.../targets/juice-shop-src/...).
+        art = ((res.get("locations") or [{}])[0].get("physicalLocation") or {}).get("artifactLocation")
+        if art and art.get("uri") and not re.match(r"^https?://", art["uri"]):
+            art["uri"] = normalize_uri(art["uri"]).lstrip("/")
+            art.pop("uriBaseId", None)
+        res.pop("partialFingerprints", None)
+        keep.setdefault(id(run), []).append(res)
+        kept += 1
+    for path, doc in docs.items():
+        for run in doc.get("runs", []):
+            run["results"] = keep.get(id(run), [])
+        (out / path.name).write_text(json.dumps(doc))
+    print(f"Stamped {kept} findings into {out} ({dropped} repeats dropped)")
+    return 0
 
 
 def load_baseline(path):
@@ -252,11 +350,14 @@ def main():
     a.add_argument("--tool"); a.add_argument("--rule")
     a.add_argument("--min-severity", choices=SEVERITIES, default="info")
     a.add_argument("--root", help="scanned source tree, to make file paths relative")
+    st = sub.add_parser("stamp")
+    st.add_argument("report_dir"); st.add_argument("out_dir")
+    st.add_argument("--root", help="scanned source tree, to make file paths relative")
     args = ap.parse_args()
     global ROOT
     if args.root:
         ROOT = pathlib.Path(args.root).resolve()
-    sys.exit(cmd_check(args) if args.cmd == "check" else cmd_accept(args))
+    sys.exit({"check": cmd_check, "accept": cmd_accept, "stamp": cmd_stamp}[args.cmd](args))
 
 
 if __name__ == "__main__":

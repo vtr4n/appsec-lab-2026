@@ -71,6 +71,9 @@ cmd_up() {
   need_tools; cmd_setup
   echo "==> Starting DefectDojo $DEFECTDOJO_VERSION (first start pulls ~1.5 GB of images)"
   compose up -d --no-build
+  # nginx resolves uwsgi's address only at startup; when a settings change
+  # recreates uwsgi (new IP) nginx keeps the old one and answers 502.
+  compose restart nginx >/dev/null
   local port; port=$(grep '^DD_PORT=' "$ENV" | cut -d= -f2)
   echo "==> Waiting for http://127.0.0.1:$port (the first start runs database migrations: minutes)"
   for _ in $(seq 1 120); do

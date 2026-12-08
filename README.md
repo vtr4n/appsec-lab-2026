@@ -56,6 +56,18 @@ Accepting risk is an explicit, recorded decision:
 After that, `./lab gate` only fails on **new** problems. Accepted findings that
 are no longer reported are listed as "fixed?", to be removed from the baseline.
 
+What counts as "the same finding" (the fingerprint):
+
+- code findings: tool, rule, file and the flagged code (survives lines moving);
+  without a usable snippet (gitleaks redacts them), the line and column;
+- dependency findings: tool, rule, file or image and `package@version`, read
+  from the scanner's message (Grype, OSV and Trivy point every finding at the
+  lockfile or image, so the package is what tells two findings apart);
+- ZAP: passive rules (ids below 20000: headers, CORS, disclosure) by rule and
+  host, because ZAP reports them on a sample of URLs that changes from crawl
+  to crawl; active rules (injection and so on) by rule, host and path;
+- paths are cut to below `targets/<name>/`, so local runs and CI runners agree.
+
 Severity comes from each rule's `security-severity` score when present, else
 from the SARIF level. Two exceptions: gitleaks findings are always high, and
 Checkov findings are medium (Checkov marks every failed check as `error` unless
@@ -132,6 +144,19 @@ sudo zypper install podman docker-compose   # once; rootless Podman, no Docker d
 - `./lab import-ci` needs a fine-grained GitHub token for this repository only,
   with "Actions: Read", in `~/.config/appsec-lab/github-token` (mode 600):
   downloading artifacts needs authentication even for a public repository.
+- Before importing, `gate.py stamp` writes the gate's fingerprint into every
+  SARIF result (`fingerprints: {"appsecLab/v1": ...}`) and drops repeats.
+  Every report is imported as "SARIF", so DefectDojo's per-scanner matching
+  settings cannot tell the tools apart; with the stamp it matches on the same
+  identity as the gate, and a reworded CVE or a new ZAP sample URL no longer
+  closes one finding and opens another. `defectdojo/compose.override.yml`
+  sets DefectDojo to match SARIF on that fingerprint only
+  (`DD_DEDUPLICATION_ALGORITHM_PER_PARSER`): its default also accepts a hash
+  match, which ignores the column, so two secrets on one line were merged.
+  The stamped copy also carries the path relative to the target, so local and
+  CI imports show the same paths.
+- `./lab import-ci --run RUN_ID` imports one CI run, with that run's commit
+  and branch; replaying the runs in order rebuilds an engagement's history.
 - Each report becomes one test (named after the file) in the engagements
   "CI static" and "CI DAST" of the product "OWASP Juice Shop". Reimports add
   new findings, close those no longer reported and keep the rest's history.

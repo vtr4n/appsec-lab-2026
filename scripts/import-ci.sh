@@ -2,8 +2,9 @@
 # Pull the latest CI reports from GitHub and reimport them into the local
 # DefectDojo, so DefectDojo stays private and nothing reaches into this machine.
 #
-#   ./lab import-ci            latest successful static and DAST runs on main
-#   ./lab import-ci --local    the local reports/ directory instead of CI
+#   ./lab import-ci              latest static and DAST runs on main
+#   ./lab import-ci --run ID     the reports of one CI run (to replay history)
+#   ./lab import-ci --local      the local reports/ directory instead of CI
 #
 # GitHub token: a fine-grained, read-only token for this repository only
 # (permission "Actions: Read"), stored in ~/.config/appsec-lab/github-token
@@ -15,7 +16,7 @@ ENV="$LAB/defectdojo/.env"
 REPO="${GITHUB_REPO:-vtr4n/appsec-lab-2026}"
 TOKEN_FILE="${GITHUB_TOKEN_FILE:-$HOME/.config/appsec-lab/github-token}"
 PRODUCT_TYPE="AppSec lab"
-PRODUCT="OWASP Juice Shop"
+PRODUCT="${DD_PRODUCT:-OWASP Juice Shop}"
 
 [[ -f "$ENV" ]] || { echo "No $ENV: run ./lab dojo up first" >&2; exit 1; }
 val() { grep "^$1=" "$ENV" | cut -d= -f2-; }
@@ -62,10 +63,15 @@ reimport() {
 }
 
 import_dir() {
-  local dir="$1" engagement="$2" f rc=0
+  local dir="$1" engagement="$2" f rc=0 stamped
   echo "==> Importing $dir into '$PRODUCT' / '$engagement'"
+  # Stamp every finding with the gate's fingerprint, so DefectDojo matches on
+  # the same identity as the gate (see gate.py stamp), into a temporary copy.
+  stamped=$(mktemp -d)
+  trap 'rm -rf "$stamped"' RETURN
+  python3 -I "$LAB/scripts/gate.py" stamp "$dir" "$stamped" --root "$LAB/targets/juice-shop-src" | sed 's/^/  /'
   shopt -s nullglob
-  for f in "$dir"/*.sarif; do
+  for f in "$stamped"/*.sarif; do
     reimport "$f" "$engagement" "$(basename "$f" .sarif)" || rc=1
   done
   return $rc
@@ -84,12 +90,18 @@ fi
 [[ "$(stat -c %a "$TOKEN_FILE")" == 600 ]] || { echo "$TOKEN_FILE must be mode 600" >&2; exit 1; }
 GH=(-fsSL -H "Authorization: Bearer $(cat "$TOKEN_FILE")" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
 
-# fetch ARTIFACT_NAME ENGAGEMENT: newest unexpired artifact from a run on main
+RUN_FILTER=""
+[[ "${1:-}" == --run ]] && { RUN_FILTER="${2:?usage: ./lab import-ci --run RUN_ID}"; [[ "$RUN_FILTER" =~ ^[0-9]+$ ]] || { echo "Not a run id: $RUN_FILTER" >&2; exit 2; }; }
+
+# fetch ARTIFACT_NAME ENGAGEMENT: newest unexpired artifact from a run on main,
+# or the artifact of run $RUN_FILTER
 fetch() {
   local name="$1" engagement="$2" art id run dest
-  art=$(curl "${GH[@]}" "https://api.github.com/repos/$REPO/actions/artifacts?name=$name&per_page=20" \
-    | jq -c '[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "main")] | sort_by(.created_at) | last // empty')
-  [[ -n "$art" ]] || { echo "==> No artifact '$name' on main: skipped"; return 0; }
+  art=$(curl "${GH[@]}" "https://api.github.com/repos/$REPO/actions/artifacts?name=$name&per_page=100" \
+    | jq -c --arg run "$RUN_FILTER" '[.artifacts[] | select(.expired | not)
+        | select(if $run != "" then (.workflow_run.id|tostring) == $run else .workflow_run.head_branch == "main" end)]
+        | sort_by(.created_at) | last // empty')
+  [[ -n "$art" ]] || { echo "==> No artifact '$name' $( [[ -n "$RUN_FILTER" ]] && echo "in run $RUN_FILTER" || echo "on main"): skipped"; return 0; }
   id=$(echo "$art" | jq -r .id); run=$(echo "$art" | jq -r .workflow_run.id)
   dest="$LAB/downloads/ci/$name-$run"
   if [[ ! -d "$dest" ]]; then
