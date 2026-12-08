@@ -1,0 +1,295 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://github.com/vtr4n/appsec-lab-2026/vex/openvex.json",
+  "author": "appsec-lab",
+  "role": "Document author",
+  "timestamp": "2026-12-08T17:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107493"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juice-shop@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09?repository_url=index.docker.io/bkimminich/juice-shop",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The system OpenSSL library (libssl3t64) is installed by the distroless base image but never loaded. The only process in the image is /nodejs/bin/node, which bundles its own OpenSSL 3.5.9 and does not link libssl.so or libcrypto.so (readelf -d: NEEDED libdl, libstdc++, libm, libgcc_s, libpthread, libc, ld-linux). The only native module, sqlite3 (node_sqlite3.node), does not link it either, and the image has no shell. The OpenSSL copy bundled in node is tracked through Node.js security releases instead.",
+      "timestamp": "2026-12-08T17:00:00Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107494"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juice-shop@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09?repository_url=index.docker.io/bkimminich/juice-shop",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The system OpenSSL library (libssl3t64) is installed by the distroless base image but never loaded. The only process in the image is /nodejs/bin/node, which bundles its own OpenSSL 3.5.9 and does not link libssl.so or libcrypto.so (readelf -d: NEEDED libdl, libstdc++, libm, libgcc_s, libpthread, libc, ld-linux). The only native module, sqlite3 (node_sqlite3.node), does not link it either, and the image has no shell. The OpenSSL copy bundled in node is tracked through Node.js security releases instead.",
+      "timestamp": "2026-12-08T17:00:00Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-107496"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juice-shop@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09?repository_url=index.docker.io/bkimminich/juice-shop",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The system OpenSSL library (libssl3t64) is installed by the distroless base image but never loaded. The only process in the image is /nodejs/bin/node, which bundles its own OpenSSL 3.5.9 and does not link libssl.so or libcrypto.so (readelf -d: NEEDED libdl, libstdc++, libm, libgcc_s, libpthread, libc, ld-linux). The only native module, sqlite3 (node_sqlite3.node), does not link it either, and the image has no shell. The OpenSSL copy bundled in node is tracked through Node.js security releases instead.",
+      "timestamp": "2026-12-08T17:00:00Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-120666"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juice-shop@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09?repository_url=index.docker.io/bkimminich/juice-shop",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The system OpenSSL library (libssl3t64) is installed by the distroless base image but never loaded. The only process in the image is /nodejs/bin/node, which bundles its own OpenSSL 3.5.9 and does not link libssl.so or libcrypto.so (readelf -d: NEEDED libdl, libstdc++, libm, libgcc_s, libpthread, libc, ld-linux). The only native module, sqlite3 (node_sqlite3.node), does not link it either, and the image has no shell. The OpenSSL copy bundled in node is tracked through Node.js security releases instead.",
+      "timestamp": "2026-12-08T17:00:00Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-121481"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juice-shop@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09?repository_url=index.docker.io/bkimminich/juice-shop",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The system OpenSSL library (libssl3t64) is installed by the distroless base image but never loaded. The only process in the image is /nodejs/bin/node, which bundles its own OpenSSL 3.5.9 and does not link libssl.so or libcrypto.so (readelf -d: NEEDED libdl, libstdc++, libm, libgcc_s, libpthread, libc, ld-linux). The only native module, sqlite3 (node_sqlite3.node), does not link it either, and the image has no shell. The OpenSSL copy bundled in node is tracked through Node.js security releases instead.",
+      "timestamp": "2026-12-08T17:00:00Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-121482"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juice-shop@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09?repository_url=index.docker.io/bkimminich/juice-shop",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The system OpenSSL library (libssl3t64) is installed by the distroless base image but never loaded. The only process in the image is /nodejs/bin/node, which bundles its own OpenSSL 3.5.9 and does not link libssl.so or libcrypto.so (readelf -d: NEEDED libdl, libstdc++, libm, libgcc_s, libpthread, libc, ld-linux). The only native module, sqlite3 (node_sqlite3.node), does not link it either, and the image has no shell. The OpenSSL copy bundled in node is tracked through Node.js security releases instead.",
+      "timestamp": "2026-12-08T17:00:00Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124709"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juice-shop@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09?repository_url=index.docker.io/bkimminich/juice-shop",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The system OpenSSL library (libssl3t64) is installed by the distroless base image but never loaded. The only process in the image is /nodejs/bin/node, which bundles its own OpenSSL 3.5.9 and does not link libssl.so or libcrypto.so (readelf -d: NEEDED libdl, libstdc++, libm, libgcc_s, libpthread, libc, ld-linux). The only native module, sqlite3 (node_sqlite3.node), does not link it either, and the image has no shell. The OpenSSL copy bundled in node is tracked through Node.js security releases instead.",
+      "timestamp": "2026-12-08T17:00:00Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-35190"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juice-shop@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09?repository_url=index.docker.io/bkimminich/juice-shop",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The system OpenSSL library (libssl3t64) is installed by the distroless base image but never loaded. The only process in the image is /nodejs/bin/node, which bundles its own OpenSSL 3.5.9 and does not link libssl.so or libcrypto.so (readelf -d: NEEDED libdl, libstdc++, libm, libgcc_s, libpthread, libc, ld-linux). The only native module, sqlite3 (node_sqlite3.node), does not link it either, and the image has no shell. The OpenSSL copy bundled in node is tracked through Node.js security releases instead.",
+      "timestamp": "2026-12-08T17:00:00Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84785"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juice-shop@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09?repository_url=index.docker.io/bkimminich/juice-shop",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The system OpenSSL library (libssl3t64) is installed by the distroless base image but never loaded. The only process in the image is /nodejs/bin/node, which bundles its own OpenSSL 3.5.9 and does not link libssl.so or libcrypto.so (readelf -d: NEEDED libdl, libstdc++, libm, libgcc_s, libpthread, libc, ld-linux). The only native module, sqlite3 (node_sqlite3.node), does not link it either, and the image has no shell. The OpenSSL copy bundled in node is tracked through Node.js security releases instead.",
+      "timestamp": "2026-12-08T17:00:00Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-84786"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juice-shop@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09?repository_url=index.docker.io/bkimminich/juice-shop",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The system OpenSSL library (libssl3t64) is installed by the distroless base image but never loaded. The only process in the image is /nodejs/bin/node, which bundles its own OpenSSL 3.5.9 and does not link libssl.so or libcrypto.so (readelf -d: NEEDED libdl, libstdc++, libm, libgcc_s, libpthread, libc, ld-linux). The only native module, sqlite3 (node_sqlite3.node), does not link it either, and the image has no shell. The OpenSSL copy bundled in node is tracked through Node.js security releases instead.",
+      "timestamp": "2026-12-08T17:00:00Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-88822"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juice-shop@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09?repository_url=index.docker.io/bkimminich/juice-shop",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The system OpenSSL library (libssl3t64) is installed by the distroless base image but never loaded. The only process in the image is /nodejs/bin/node, which bundles its own OpenSSL 3.5.9 and does not link libssl.so or libcrypto.so (readelf -d: NEEDED libdl, libstdc++, libm, libgcc_s, libpthread, libc, ld-linux). The only native module, sqlite3 (node_sqlite3.node), does not link it either, and the image has no shell. The OpenSSL copy bundled in node is tracked through Node.js security releases instead.",
+      "timestamp": "2026-12-08T17:00:00Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-88823"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juice-shop@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09?repository_url=index.docker.io/bkimminich/juice-shop",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The system OpenSSL library (libssl3t64) is installed by the distroless base image but never loaded. The only process in the image is /nodejs/bin/node, which bundles its own OpenSSL 3.5.9 and does not link libssl.so or libcrypto.so (readelf -d: NEEDED libdl, libstdc++, libm, libgcc_s, libpthread, libc, ld-linux). The only native module, sqlite3 (node_sqlite3.node), does not link it either, and the image has no shell. The OpenSSL copy bundled in node is tracked through Node.js security releases instead.",
+      "timestamp": "2026-12-08T17:00:00Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95690"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juice-shop@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09?repository_url=index.docker.io/bkimminich/juice-shop",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The system OpenSSL library (libssl3t64) is installed by the distroless base image but never loaded. The only process in the image is /nodejs/bin/node, which bundles its own OpenSSL 3.5.9 and does not link libssl.so or libcrypto.so (readelf -d: NEEDED libdl, libstdc++, libm, libgcc_s, libpthread, libc, ld-linux). The only native module, sqlite3 (node_sqlite3.node), does not link it either, and the image has no shell. The OpenSSL copy bundled in node is tracked through Node.js security releases instead.",
+      "timestamp": "2026-12-08T17:00:00Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95691"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juice-shop@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09?repository_url=index.docker.io/bkimminich/juice-shop",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The system OpenSSL library (libssl3t64) is installed by the distroless base image but never loaded. The only process in the image is /nodejs/bin/node, which bundles its own OpenSSL 3.5.9 and does not link libssl.so or libcrypto.so (readelf -d: NEEDED libdl, libstdc++, libm, libgcc_s, libpthread, libc, ld-linux). The only native module, sqlite3 (node_sqlite3.node), does not link it either, and the image has no shell. The OpenSSL copy bundled in node is tracked through Node.js security releases instead.",
+      "timestamp": "2026-12-08T17:00:00Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-95692"
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/juice-shop@sha256:c9fee339f833aafdcd7da115c9b99409f2766de5e2882f0267838efafbfedd09?repository_url=index.docker.io/bkimminich/juice-shop",
+          "subcomponents": [
+            {
+              "@id": "pkg:deb/debian/libssl3t64@3.5.9-1~deb13u1"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The system OpenSSL library (libssl3t64) is installed by the distroless base image but never loaded. The only process in the image is /nodejs/bin/node, which bundles its own OpenSSL 3.5.9 and does not link libssl.so or libcrypto.so (readelf -d: NEEDED libdl, libstdc++, libm, libgcc_s, libpthread, libc, ld-linux). The only native module, sqlite3 (node_sqlite3.node), does not link it either, and the image has no shell. The OpenSSL copy bundled in node is tracked through Node.js security releases instead.",
+      "timestamp": "2026-12-08T17:00:00Z"
+    }
+  ]
+}

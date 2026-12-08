@@ -31,6 +31,7 @@ GitHub code scanning or DefectDojo.
 | SCA | Grype (from the SBOM), OSV-Scanner (from lockfiles) | known CVEs in dependencies |
 | IaC / config | Checkov, Trivy config | Dockerfile, GitHub Actions, Terraform, Kubernetes, OpenAPI |
 | DAST | ZAP Automation Framework (`zap/plan.yaml`) | the running app: spider, AJAX spider, passive and active scan |
+| Images | Trivy, Grype (from the registry, no Docker needed) | images in `images/images.txt`, with VEX from `vex/openvex.json` |
 | Gate | `scripts/gate.py` | all SARIF reports against `.security-baseline.json` |
 
 Grype and OSV-Scanner overlap on purpose: comparing two databases on the same
@@ -59,6 +60,50 @@ Severity comes from each rule's `security-severity` score when present, else
 from the SARIF level. Two exceptions: gitleaks findings are always high, and
 Checkov findings are medium (Checkov marks every failed check as `error` unless
 it has a paid Prisma Cloud key).
+
+## Container images
+
+`./lab image` scans the images listed in `images/images.txt` straight from
+their registries (Trivy with `--image-src remote`, Grype with `registry:`), so
+no Docker or Podman is needed. Every image is pinned by digest. It writes
+`reports/images/comparison.md`; only images with role `gate` (the official
+Juice Shop image) feed the gate, and `./lab static` scans just those.
+
+First comparison (2026-12-08, Trivy; unique vulnerability/package pairs):
+
+| Image | OS | Size | Critical | High | Total | From npm |
+|---|---|---|---|---|---|---|
+| juice-shop (official) | Debian 13 distroless | 359 MB | 10 | 53 | 172 | 115 |
+| node:24 | Debian 12 | 1163 MB | 22 | 744 | 5159 | 28 |
+| node:24-slim | Debian 12 | 236 MB | 1 | 44 | 275 | 28 |
+| node:24-alpine | Alpine 3.25 | 175 MB | 0 | 22 | 28 | 28 |
+| distroless nodejs24-debian13 | Debian 13 | 156 MB | 0 | 0 | 44 | 0 |
+| Chainguard node | Wolfi | 182 MB | 0 | 0 | 0 | 0 |
+
+What it shows:
+
+- Base image choice changes the count by two orders of magnitude (5159 to 44).
+- The 28 npm findings in the Node images come from the bundled npm CLI, which a
+  runtime image does not need; distroless ships no npm.
+- Scanners disagree: Grype reports 22 findings in the Chainguard image (old
+  `tar` inside the bundled npm) that Trivy skips, because Trivy trusts the OS
+  package that owns those files.
+- Most of Juice Shop's own findings are its (intentionally) vulnerable npm
+  dependencies, not the base image.
+
+### VEX
+
+`vex/openvex.json` is an OpenVEX document that both scanners read. It marks 15
+OpenSSL CVEs in the image's `libssl3t64` package as `not_affected`
+(`vulnerable_code_not_in_execute_path`), scoped to the image digest. The
+evidence: `readelf -d` on `/nodejs/bin/node` shows it links no libssl or
+libcrypto (Node bundles OpenSSL 3.5.9), the only native module (sqlite3) does
+not link it either, and the image has no shell. Trivy and Grype both drop the
+15 findings when the file is present; the bundled copy in Node is tracked
+through Node.js security releases instead.
+
+A VEX statement is a claim others may rely on: write one only with evidence,
+scope it to the exact image digest, and revisit it when the image changes.
 
 ## Custom Semgrep rules
 

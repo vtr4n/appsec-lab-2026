@@ -3224,6 +3224,1436 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "6d1d918d54991708",
+      "tool": "Trivy",
+      "rule": "CVE-2010-4756",
+      "location": "image/juice-shop/bkimminich/juice-shop:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "2b8a332540f00859",
+      "tool": "Trivy",
+      "rule": "CVE-2015-9235",
+      "location": "image/juice-shop/juice-shop/node_modules/express-jwt/node_modules/jsonwebtoken/package.json:1",
+      "severity": "critical",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "d3f4f1a4b7a43a80",
+      "tool": "Trivy",
+      "rule": "CVE-2015-9235",
+      "location": "image/juice-shop/juice-shop/node_modules/jsonwebtoken/package.json:1",
+      "severity": "critical",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "1d857f9887d8cc4c",
+      "tool": "Trivy",
+      "rule": "CVE-2016-1000223",
+      "location": "image/juice-shop/juice-shop/node_modules/jws/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "6e9c2253df3e53be",
+      "tool": "Trivy",
+      "rule": "CVE-2016-1000237",
+      "location": "image/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "6de2a7fb806a5cd0",
+      "tool": "Trivy",
+      "rule": "CVE-2016-4055",
+      "location": "image/juice-shop/juice-shop/node_modules/express-jwt/node_modules/moment/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "278f578c0e86d598",
+      "tool": "Trivy",
+      "rule": "CVE-2017-16016",
+      "location": "image/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "1f3dc5b1adef28b0",
+      "tool": "Trivy",
+      "rule": "CVE-2017-18214",
+      "location": "image/juice-shop/juice-shop/node_modules/express-jwt/node_modules/moment/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "ea38a7a3530e18ad",
+      "tool": "Trivy",
+      "rule": "CVE-2018-16487",
+      "location": "image/juice-shop/juice-shop/node_modules/sanitize-html/node_modules/lodash/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "da8ef960d0709dc0",
+      "tool": "Trivy",
+      "rule": "CVE-2018-20796",
+      "location": "image/juice-shop/bkimminich/juice-shop:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "b0268481ecc4f53f",
+      "tool": "Trivy",
+      "rule": "CVE-2018-3721",
+      "location": "image/juice-shop/juice-shop/node_modules/sanitize-html/node_modules/lodash/package.json:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "4d7bcc882a52de9f",
+      "tool": "Trivy",
+      "rule": "CVE-2019-1010022",
+      "location": "image/juice-shop/bkimminich/juice-shop:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "ed2f9960352ee786",
+      "tool": "Trivy",
+      "rule": "CVE-2019-1010023",
+      "location": "image/juice-shop/bkimminich/juice-shop:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "a677f5141c525ed1",
+      "tool": "Trivy",
+      "rule": "CVE-2019-1010024",
+      "location": "image/juice-shop/bkimminich/juice-shop:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "6f37d415b80386a6",
+      "tool": "Trivy",
+      "rule": "CVE-2019-1010025",
+      "location": "image/juice-shop/bkimminich/juice-shop:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "37c459b8d8ae790a",
+      "tool": "Trivy",
+      "rule": "CVE-2019-10744",
+      "location": "image/juice-shop/juice-shop/node_modules/sanitize-html/node_modules/lodash/package.json:1",
+      "severity": "critical",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "9e3778d0ec51d0b0",
+      "tool": "Trivy",
+      "rule": "CVE-2019-25225",
+      "location": "image/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "e25d0b93a701924d",
+      "tool": "Trivy",
+      "rule": "CVE-2019-9192",
+      "location": "image/juice-shop/bkimminich/juice-shop:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "108cb085b5c0b20f",
+      "tool": "Trivy",
+      "rule": "CVE-2020-15084",
+      "location": "image/juice-shop/juice-shop/node_modules/express-jwt/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "90b2cb0d9a95a293",
+      "tool": "Trivy",
+      "rule": "CVE-2021-23337",
+      "location": "image/juice-shop/juice-shop/node_modules/sanitize-html/node_modules/lodash/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "57c9b1ee1cc0dfab",
+      "tool": "Trivy",
+      "rule": "CVE-2021-23771",
+      "location": "image/juice-shop/juice-shop/node_modules/notevil/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "40e51a1d5858bf54",
+      "tool": "Trivy",
+      "rule": "CVE-2021-26539",
+      "location": "image/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "87b618a17dfa6247",
+      "tool": "Trivy",
+      "rule": "CVE-2021-26540",
+      "location": "image/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "8a9c74cde50216fa",
+      "tool": "Trivy",
+      "rule": "CVE-2021-32822",
+      "location": "image/juice-shop/juice-shop/node_modules/hbs/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "508c21b5d9d1fc7f",
+      "tool": "Trivy",
+      "rule": "CVE-2022-23539",
+      "location": "image/juice-shop/juice-shop/node_modules/express-jwt/node_modules/jsonwebtoken/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "8a32c45bf821ec1e",
+      "tool": "Trivy",
+      "rule": "CVE-2022-23539",
+      "location": "image/juice-shop/juice-shop/node_modules/jsonwebtoken/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "76fdc1bf102914aa",
+      "tool": "Trivy",
+      "rule": "CVE-2022-23540",
+      "location": "image/juice-shop/juice-shop/node_modules/express-jwt/node_modules/jsonwebtoken/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "4270fcbf2676d2fc",
+      "tool": "Trivy",
+      "rule": "CVE-2022-23540",
+      "location": "image/juice-shop/juice-shop/node_modules/jsonwebtoken/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "bafc15483cb47bda",
+      "tool": "Trivy",
+      "rule": "CVE-2022-23541",
+      "location": "image/juice-shop/juice-shop/node_modules/express-jwt/node_modules/jsonwebtoken/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "780b32c11ff9b7b1",
+      "tool": "Trivy",
+      "rule": "CVE-2022-23541",
+      "location": "image/juice-shop/juice-shop/node_modules/jsonwebtoken/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "e9b6a90a05fbebba",
+      "tool": "Trivy",
+      "rule": "CVE-2022-24785",
+      "location": "image/juice-shop/juice-shop/node_modules/express-jwt/node_modules/moment/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "78941968e8105c19",
+      "tool": "Trivy",
+      "rule": "CVE-2022-25887",
+      "location": "image/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "a80444a2c983a1ad",
+      "tool": "Trivy",
+      "rule": "CVE-2023-46233",
+      "location": "image/juice-shop/juice-shop/node_modules/crypto-js/package.json:1",
+      "severity": "critical",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "573785d647d27787",
+      "tool": "Trivy",
+      "rule": "CVE-2024-21501",
+      "location": "image/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "f5d7a2241f5580e3",
+      "tool": "Trivy",
+      "rule": "CVE-2025-57349",
+      "location": "image/juice-shop/juice-shop/node_modules/messageformat/package.json:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "71b155b762c79bc0",
+      "tool": "Trivy",
+      "rule": "CVE-2025-65945",
+      "location": "image/juice-shop/juice-shop/node_modules/jws/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "5f48ec67bebb2831",
+      "tool": "Trivy",
+      "rule": "CVE-2026-100290",
+      "location": "image/juice-shop/bkimminich/juice-shop:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "b8d25d3141c91c83",
+      "tool": "Trivy",
+      "rule": "CVE-2026-101910",
+      "location": "image/juice-shop/juice-shop/node_modules/ip-address/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "2d164fda5182d989",
+      "tool": "Trivy",
+      "rule": "CVE-2026-101911",
+      "location": "image/juice-shop/juice-shop/node_modules/ip-address/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "7463f2c9ad044e22",
+      "tool": "Trivy",
+      "rule": "CVE-2026-101912",
+      "location": "image/juice-shop/juice-shop/node_modules/ip-address/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "ace50df5e91a86f7",
+      "tool": "Trivy",
+      "rule": "CVE-2026-101913",
+      "location": "image/juice-shop/juice-shop/node_modules/ip-address/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "6a2c881814f7e8fd",
+      "tool": "Trivy",
+      "rule": "CVE-2026-102010",
+      "location": "image/juice-shop/bkimminich/juice-shop:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "7556902529c1cba6",
+      "tool": "Trivy",
+      "rule": "CVE-2026-102276",
+      "location": "image/juice-shop/juice-shop/node_modules/brace-expansion/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "ce0fd7b2874f1e9a",
+      "tool": "Trivy",
+      "rule": "CVE-2026-102277",
+      "location": "image/juice-shop/juice-shop/node_modules/brace-expansion/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "5aa43c1f573870a7",
+      "tool": "Trivy",
+      "rule": "CVE-2026-102278",
+      "location": "image/juice-shop/juice-shop/node_modules/brace-expansion/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "c22b99a2f2dd0b95",
+      "tool": "Trivy",
+      "rule": "CVE-2026-102990",
+      "location": "image/juice-shop/juice-shop/node_modules/basic-ftp/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "4ad253712c912d3f",
+      "tool": "Trivy",
+      "rule": "CVE-2026-106444",
+      "location": "image/juice-shop/juice-shop/node_modules/handlebars/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "99133af2ce0b79f8",
+      "tool": "Trivy",
+      "rule": "CVE-2026-106445",
+      "location": "image/juice-shop/juice-shop/node_modules/handlebars/package.json:1",
+      "severity": "critical",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "87fcf6d1b2594c48",
+      "tool": "Trivy",
+      "rule": "CVE-2026-106446",
+      "location": "image/juice-shop/juice-shop/node_modules/handlebars/package.json:1",
+      "severity": "critical",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "829511587b48f9a4",
+      "tool": "Trivy",
+      "rule": "CVE-2026-109383",
+      "location": "image/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "8db5f32f7072f6c0",
+      "tool": "Trivy",
+      "rule": "CVE-2026-109932",
+      "location": "image/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "1b12639e16898093",
+      "tool": "Trivy",
+      "rule": "CVE-2026-110816",
+      "location": "image/juice-shop/juice-shop/node_modules/qs/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "0a35d6c31130f5a5",
+      "tool": "Trivy",
+      "rule": "CVE-2026-111181",
+      "location": "image/juice-shop/juice-shop/node_modules/body-parser/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "042750743599c454",
+      "tool": "Trivy",
+      "rule": "CVE-2026-111997",
+      "location": "image/juice-shop/juice-shop/node_modules/ip-address/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "94478f90e38047db",
+      "tool": "Trivy",
+      "rule": "CVE-2026-113654",
+      "location": "image/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "c03cb747e5bf9d32",
+      "tool": "Trivy",
+      "rule": "CVE-2026-113661",
+      "location": "image/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "437368aa42b7966a",
+      "tool": "Trivy",
+      "rule": "CVE-2026-113872",
+      "location": "image/juice-shop/juice-shop/node_modules/multer/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "ecdee0a0a0db0a56",
+      "tool": "Trivy",
+      "rule": "CVE-2026-114690",
+      "location": "image/juice-shop/bkimminich/juice-shop:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "276e6e693676f6d0",
+      "tool": "Trivy",
+      "rule": "CVE-2026-114691",
+      "location": "image/juice-shop/bkimminich/juice-shop:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "ccd3b53c9df33542",
+      "tool": "Trivy",
+      "rule": "CVE-2026-11525",
+      "location": "image/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "629b8ecee264f337",
+      "tool": "Trivy",
+      "rule": "CVE-2026-115455",
+      "location": "image/juice-shop/bkimminich/juice-shop:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "f54003c6dc3c0421",
+      "tool": "Trivy",
+      "rule": "CVE-2026-115456",
+      "location": "image/juice-shop/bkimminich/juice-shop:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "4126d1e339b1b2d5",
+      "tool": "Trivy",
+      "rule": "CVE-2026-115819",
+      "location": "image/juice-shop/bkimminich/juice-shop:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "34c4631a5f21400d",
+      "tool": "Trivy",
+      "rule": "CVE-2026-12151",
+      "location": "image/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "91ef89c9a68c99ab",
+      "tool": "Trivy",
+      "rule": "CVE-2026-121757",
+      "location": "image/juice-shop/bkimminich/juice-shop:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "f22c0debce625036",
+      "tool": "Trivy",
+      "rule": "CVE-2026-121758",
+      "location": "image/juice-shop/bkimminich/juice-shop:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "dd81c42b6a1e00ca",
+      "tool": "Trivy",
+      "rule": "CVE-2026-124024",
+      "location": "image/juice-shop/bkimminich/juice-shop:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "535093e700bd3424",
+      "tool": "Trivy",
+      "rule": "CVE-2026-125709",
+      "location": "image/juice-shop/bkimminich/juice-shop:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "00c7d0f2c97eaeca",
+      "tool": "Trivy",
+      "rule": "CVE-2026-126345",
+      "location": "image/juice-shop/juice-shop/node_modules/basic-ftp/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "48ccfeae7fc86cfb",
+      "tool": "Trivy",
+      "rule": "CVE-2026-126346",
+      "location": "image/juice-shop/juice-shop/node_modules/basic-ftp/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "7441cb959e7d6de7",
+      "tool": "Trivy",
+      "rule": "CVE-2026-126765",
+      "location": "image/juice-shop/bkimminich/juice-shop:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "76028cdcf16ee121",
+      "tool": "Trivy",
+      "rule": "CVE-2026-137200",
+      "location": "image/juice-shop/juice-shop/node_modules/engine.io/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "8f29c05f4bfd212b",
+      "tool": "Trivy",
+      "rule": "CVE-2026-140009",
+      "location": "image/juice-shop/juice-shop/node_modules/ws/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "783cb5b8a5caf557",
+      "tool": "Trivy",
+      "rule": "CVE-2026-140118",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "94b0a6ea8a510c19",
+      "tool": "Trivy",
+      "rule": "CVE-2026-140119",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "7abfee3e25c10a5a",
+      "tool": "Trivy",
+      "rule": "CVE-2026-140229",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "79a6dbb7e6e74bc5",
+      "tool": "Trivy",
+      "rule": "CVE-2026-140230",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "8ce35ebf2cea2012",
+      "tool": "Trivy",
+      "rule": "CVE-2026-140231",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "e3b41e0457955cb6",
+      "tool": "Trivy",
+      "rule": "CVE-2026-140234",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "da249b718dd4ec0a",
+      "tool": "Trivy",
+      "rule": "CVE-2026-140236",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "bdcd8400e38bac3d",
+      "tool": "Trivy",
+      "rule": "CVE-2026-140238",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "629e864224a91927",
+      "tool": "Trivy",
+      "rule": "CVE-2026-140239",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "b2381b71b8be5478",
+      "tool": "Trivy",
+      "rule": "CVE-2026-140240",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "124a6307ab4c5402",
+      "tool": "Trivy",
+      "rule": "CVE-2026-140244",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "9ebf6531bf586be3",
+      "tool": "Trivy",
+      "rule": "CVE-2026-140246",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "f186b5256bff8bf2",
+      "tool": "Trivy",
+      "rule": "CVE-2026-140247",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "5d5cd65342693170",
+      "tool": "Trivy",
+      "rule": "CVE-2026-144291",
+      "location": "image/juice-shop/juice-shop/node_modules/rimraf/node_modules/glob/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "0e57302f193d3172",
+      "tool": "Trivy",
+      "rule": "CVE-2026-144291",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/glob/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "fdcce608b8fdafc6",
+      "tool": "Trivy",
+      "rule": "CVE-2026-144306",
+      "location": "image/juice-shop/juice-shop/node_modules/engine.io/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "b46d23ecde414f79",
+      "tool": "Trivy",
+      "rule": "CVE-2026-15157",
+      "location": "image/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "cb801391528894c9",
+      "tool": "Trivy",
+      "rule": "CVE-2026-1525",
+      "location": "image/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "4598dcb6667487b5",
+      "tool": "Trivy",
+      "rule": "CVE-2026-1526",
+      "location": "image/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "27c0f2d41644ffd6",
+      "tool": "Trivy",
+      "rule": "CVE-2026-1527",
+      "location": "image/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "3793fb18be8db98f",
+      "tool": "Trivy",
+      "rule": "CVE-2026-15603",
+      "location": "image/juice-shop/juice-shop/node_modules/morgan/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "614fbfcdf3a91eaf",
+      "tool": "Trivy",
+      "rule": "CVE-2026-16728",
+      "location": "image/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "6504ea5b4885241d",
+      "tool": "Trivy",
+      "rule": "CVE-2026-16729",
+      "location": "image/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "7e9d69ae59cfeeb4",
+      "tool": "Trivy",
+      "rule": "CVE-2026-17495",
+      "location": "image/juice-shop/juice-shop/node_modules/moment/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "2b990e2a1a164a79",
+      "tool": "Trivy",
+      "rule": "CVE-2026-18540",
+      "location": "image/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "8a82e2c9051b1580",
+      "tool": "Trivy",
+      "rule": "CVE-2026-19481",
+      "location": "image/juice-shop/juice-shop/node_modules/@fastify/busboy/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "bb896baf53cea8aa",
+      "tool": "Trivy",
+      "rule": "CVE-2026-22036",
+      "location": "image/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "d7e08641b69c87c0",
+      "tool": "Trivy",
+      "rule": "CVE-2026-2229",
+      "location": "image/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "176f62ca8b601847",
+      "tool": "Trivy",
+      "rule": "CVE-2026-23745",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "f279d8bf1c415aee",
+      "tool": "Trivy",
+      "rule": "CVE-2026-23950",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "5e9e3901af48d432",
+      "tool": "Trivy",
+      "rule": "CVE-2026-24842",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "144a4233b5e69af1",
+      "tool": "Trivy",
+      "rule": "CVE-2026-26960",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "620d45ac5f1bb932",
+      "tool": "Trivy",
+      "rule": "CVE-2026-29786",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "d0313e6185c481ae",
+      "tool": "Trivy",
+      "rule": "CVE-2026-31802",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "5133032af7c122d5",
+      "tool": "Trivy",
+      "rule": "CVE-2026-31808",
+      "location": "image/juice-shop/juice-shop/node_modules/file-type/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "46453f265ca822fb",
+      "tool": "Trivy",
+      "rule": "CVE-2026-3449",
+      "location": "image/juice-shop/juice-shop/node_modules/@tootallnate/once/package.json:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "437cf3d734518c70",
+      "tool": "Trivy",
+      "rule": "CVE-2026-41907",
+      "location": "image/juice-shop/juice-shop/node_modules/uuid/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "ac3793afe7f5428e",
+      "tool": "Trivy",
+      "rule": "CVE-2026-53655",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "f3f1bc7e31bb8197",
+      "tool": "Trivy",
+      "rule": "CVE-2026-59871",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "38d04fed02b207d0",
+      "tool": "Trivy",
+      "rule": "CVE-2026-59873",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "9f2cbfeebec348f4",
+      "tool": "Trivy",
+      "rule": "CVE-2026-59874",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "cf5805e4fc02c434",
+      "tool": "Trivy",
+      "rule": "CVE-2026-59875",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "5e0869562e04c093",
+      "tool": "Trivy",
+      "rule": "CVE-2026-63670",
+      "location": "image/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "ed2ae5d442c615bc",
+      "tool": "Trivy",
+      "rule": "CVE-2026-6733",
+      "location": "image/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "063c9969aa4a6274",
+      "tool": "Trivy",
+      "rule": "CVE-2026-71851",
+      "location": "image/juice-shop/juice-shop/node_modules/crypto-js/package.json:1",
+      "severity": "critical",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "92184e58a0b2b119",
+      "tool": "Trivy",
+      "rule": "CVE-2026-73566",
+      "location": "image/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "0bfa5772690cd6f2",
+      "tool": "Trivy",
+      "rule": "CVE-2026-74866",
+      "location": "image/juice-shop/juice-shop/node_modules/@fastify/busboy/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "8f18d63aa2b23ada",
+      "tool": "Trivy",
+      "rule": "CVE-2026-82417",
+      "location": "image/juice-shop/juice-shop/node_modules/qs/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "9eac1585ce72e349",
+      "tool": "Trivy",
+      "rule": "CVE-2026-82562",
+      "location": "image/juice-shop/juice-shop/node_modules/qs/package.json:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "2f62660a5f97a8df",
+      "tool": "Trivy",
+      "rule": "CVE-2026-84243",
+      "location": "image/juice-shop/bkimminich/juice-shop:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "66a98d055673df5f",
+      "tool": "Trivy",
+      "rule": "CVE-2026-84375",
+      "location": "image/juice-shop/juice-shop/node_modules/js-yaml/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "8e869ca61b1ccdab",
+      "tool": "Trivy",
+      "rule": "CVE-2026-87018",
+      "location": "image/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "eadbef7321c8ffa9",
+      "tool": "Trivy",
+      "rule": "CVE-2026-87776",
+      "location": "image/juice-shop/juice-shop/node_modules/compression/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "0139274b8463433a",
+      "tool": "Trivy",
+      "rule": "CVE-2026-87859",
+      "location": "image/juice-shop/juice-shop/node_modules/morgan/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "b1033b4f4b20336c",
+      "tool": "Trivy",
+      "rule": "CVE-2026-90711",
+      "location": "image/juice-shop/juice-shop/node_modules/proxy-addr/package.json:1",
+      "severity": "critical",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "6cc667d2683060e2",
+      "tool": "Trivy",
+      "rule": "CVE-2026-95619",
+      "location": "image/juice-shop/bkimminich/juice-shop:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "7f95f470ae57aa1f",
+      "tool": "Trivy",
+      "rule": "CVE-2026-9679",
+      "location": "image/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "de13ecd08ee5b9a0",
       "tool": "Trivy",
       "rule": "DS-0001",
@@ -3296,6 +4726,83 @@
       "location": "test/smoke/Dockerfile:1",
       "severity": "low",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "928c38b2e42aeaea",
+      "tool": "Trivy",
+      "rule": "GHSA-5mrr-rgp6-x4gr",
+      "location": "image/juice-shop/juice-shop/node_modules/marsdb/package.json:1",
+      "severity": "critical",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "7faa995108b59950",
+      "tool": "Trivy",
+      "rule": "GHSA-5p4m-2wfm-xmqj",
+      "location": "image/juice-shop/juice-shop/node_modules/js-yaml/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "c91e24fc963a265a",
+      "tool": "Trivy",
+      "rule": "GHSA-rvg8-pwq2-xj7q",
+      "location": "image/juice-shop/juice-shop/node_modules/base64url/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "3de2d91934cf4ef2",
+      "tool": "Trivy",
+      "rule": "NSWG-ECO-154",
+      "location": "image/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "692e00b89e877667",
+      "tool": "Trivy",
+      "rule": "NSWG-ECO-17",
+      "location": "image/juice-shop/juice-shop/node_modules/express-jwt/node_modules/jsonwebtoken/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "18600b479e65028a",
+      "tool": "Trivy",
+      "rule": "NSWG-ECO-17",
+      "location": "image/juice-shop/juice-shop/node_modules/jsonwebtoken/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "371512e8205a9e7a",
+      "tool": "Trivy",
+      "rule": "NSWG-ECO-428",
+      "location": "image/juice-shop/juice-shop/node_modules/base64url/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -3873,12 +5380,496 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "b75c6ecef12d3dcd",
+      "tool": "grype",
+      "rule": "CVE-2010-4756-libc6",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libc6:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "627de4c50ffaa51b",
+      "tool": "grype",
+      "rule": "CVE-2018-20796-libc6",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libc6:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "5359005e91abb39d",
+      "tool": "grype",
+      "rule": "CVE-2019-1010022-libc6",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libc6:1",
+      "severity": "critical",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "1d3ceab21c1230cc",
+      "tool": "grype",
+      "rule": "CVE-2019-1010023-libc6",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libc6:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "04f3b965579524bc",
+      "tool": "grype",
+      "rule": "CVE-2019-1010024-libc6",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libc6:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "87b5cd7b2dc1b270",
+      "tool": "grype",
+      "rule": "CVE-2019-1010025-libc6",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libc6:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "5c880d10fee11b12",
+      "tool": "grype",
+      "rule": "CVE-2019-9192-libc6",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libc6:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "78cef9706b68a8aa",
+      "tool": "grype",
+      "rule": "CVE-2026-100290-libc6",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libc6:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "8d37c10c8297125e",
+      "tool": "grype",
+      "rule": "CVE-2026-102010-gcc-14-base",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/gcc-14-base:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "323d91138d271f32",
+      "tool": "grype",
+      "rule": "CVE-2026-102010-libgcc-s1",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libgcc-s1:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "add4a5124d2961e9",
+      "tool": "grype",
+      "rule": "CVE-2026-102010-libgomp1",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libgomp1:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "184849c67d9e8c37",
+      "tool": "grype",
+      "rule": "CVE-2026-102010-libstdc++6",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libstdc++6:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "cbadcd428f4360a4",
+      "tool": "grype",
+      "rule": "CVE-2026-114690-gcc-14-base",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/gcc-14-base:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "a1fbf1bb0452681c",
+      "tool": "grype",
+      "rule": "CVE-2026-114690-libgcc-s1",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libgcc-s1:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "d3404685feba1b01",
+      "tool": "grype",
+      "rule": "CVE-2026-114690-libgomp1",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libgomp1:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "eabdd2cb469bf74e",
+      "tool": "grype",
+      "rule": "CVE-2026-114690-libstdc++6",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libstdc++6:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "b5e15931686c6677",
+      "tool": "grype",
+      "rule": "CVE-2026-114691-gcc-14-base",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/gcc-14-base:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "9983f399de1d1e08",
+      "tool": "grype",
+      "rule": "CVE-2026-114691-libgcc-s1",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libgcc-s1:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "5a05251b8e9841a0",
+      "tool": "grype",
+      "rule": "CVE-2026-114691-libgomp1",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libgomp1:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "29f7ee10035a15c4",
+      "tool": "grype",
+      "rule": "CVE-2026-114691-libstdc++6",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libstdc++6:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "ea0c92fc0970f4dd",
+      "tool": "grype",
+      "rule": "CVE-2026-115455-gcc-14-base",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/gcc-14-base:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "53871392c6ee4e3d",
+      "tool": "grype",
+      "rule": "CVE-2026-115455-libgcc-s1",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libgcc-s1:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "3762f1599f58ce28",
+      "tool": "grype",
+      "rule": "CVE-2026-115455-libgomp1",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libgomp1:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "900212f739e6a209",
+      "tool": "grype",
+      "rule": "CVE-2026-115455-libstdc++6",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libstdc++6:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "5c6eec0744c2bb4b",
+      "tool": "grype",
+      "rule": "CVE-2026-115456-gcc-14-base",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/gcc-14-base:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "c547599e3f804d22",
+      "tool": "grype",
+      "rule": "CVE-2026-115456-libgcc-s1",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libgcc-s1:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "40010364e96ef206",
+      "tool": "grype",
+      "rule": "CVE-2026-115456-libgomp1",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libgomp1:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "fc1332108e553127",
+      "tool": "grype",
+      "rule": "CVE-2026-115456-libstdc++6",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libstdc++6:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "44f9d95aaac82574",
+      "tool": "grype",
+      "rule": "CVE-2026-115819-libc6",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libc6:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "7f8c2860160398c9",
+      "tool": "grype",
+      "rule": "CVE-2026-121757-libc6",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libc6:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "7c1fe351ebdd631d",
+      "tool": "grype",
+      "rule": "CVE-2026-121758-libc6",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libc6:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "2fce7019c09c0837",
+      "tool": "grype",
+      "rule": "CVE-2026-124024-libc6",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libc6:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "d4ab7c9725f7cddc",
+      "tool": "grype",
+      "rule": "CVE-2026-125709-gcc-14-base",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/gcc-14-base:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "f0741e8edd2d8cee",
+      "tool": "grype",
+      "rule": "CVE-2026-125709-libgcc-s1",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libgcc-s1:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "54204ce4dedb71ae",
+      "tool": "grype",
+      "rule": "CVE-2026-125709-libgomp1",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libgomp1:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "9256c76c137a9bc8",
+      "tool": "grype",
+      "rule": "CVE-2026-125709-libstdc++6",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libstdc++6:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "a7157c3193bc2521",
+      "tool": "grype",
+      "rule": "CVE-2026-126765-libc6",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libc6:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "c84524fa8ca792ac",
+      "tool": "grype",
+      "rule": "CVE-2026-84243-libc6",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libc6:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "9d7262058e75e752",
+      "tool": "grype",
+      "rule": "CVE-2026-95619-gcc-14-base",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/gcc-14-base:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "c0ef262d443986ee",
+      "tool": "grype",
+      "rule": "CVE-2026-95619-libgcc-s1",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libgcc-s1:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "4ebf444557017a81",
+      "tool": "grype",
+      "rule": "CVE-2026-95619-libgomp1",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libgomp1:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "cb07da09be970492",
+      "tool": "grype",
+      "rule": "CVE-2026-95619-libstdc++6",
+      "location": "image/juice-shop/juice-shop/var/lib/dpkg/status.d/libstdc++6:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "1f937235747b7394",
+      "tool": "grype",
+      "rule": "GHSA-23hp-3jrh-7fpw-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "critical",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "1d73fbed5bdb9112",
       "tool": "grype",
       "rule": "GHSA-23hp-3jrh-7fpw-tar",
       "location": "package-lock.json:1",
       "severity": "critical",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "e254965f63c803f6",
+      "tool": "grype",
+      "rule": "GHSA-27r3-jxmh-p828-body-parser",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/body-parser/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -3895,12 +5886,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "67453007d668d528",
+      "tool": "grype",
+      "rule": "GHSA-2883-xcg3-v3hh-js-yaml",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/js-yaml/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "d6cb055e207da6b9",
       "tool": "grype",
       "rule": "GHSA-2883-xcg3-v3hh-js-yaml",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "80d762891ab89917",
+      "tool": "grype",
+      "rule": "GHSA-2m5v-pch6-74hx-undici",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -3917,12 +5930,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "5da85a3bf15281ed",
+      "tool": "grype",
+      "rule": "GHSA-2mjp-6q6p-2qxm-undici",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "bd2e5e733baed21e",
       "tool": "grype",
       "rule": "GHSA-2mjp-6q6p-2qxm-undici",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "600f38555e745d1e",
+      "tool": "grype",
+      "rule": "GHSA-2vr4-cq9g-pvrc-ip-address",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/ip-address/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -3950,12 +5985,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "972c8fd0631ba7ef",
+      "tool": "grype",
+      "rule": "GHSA-343g-5v7x-x325-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "b1dd8cb78de7e5aa",
       "tool": "grype",
       "rule": "GHSA-343g-5v7x-x325-tar",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "854e0b594524702b",
+      "tool": "grype",
+      "rule": "GHSA-34x7-hfp2-rc4v-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -3972,12 +6029,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "82ff02ca49fff814",
+      "tool": "grype",
+      "rule": "GHSA-35jh-r3h4-6jhm-lodash",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/node_modules/lodash/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "6b2d95810de52ea1",
       "tool": "grype",
       "rule": "GHSA-35jh-r3h4-6jhm-lodash",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "9660d7c91d7bdf8b",
+      "tool": "grype",
+      "rule": "GHSA-35p6-xmwp-9g52-undici",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4005,12 +6084,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "cb30b27d680de9bc",
+      "tool": "grype",
+      "rule": "GHSA-37g9-w4hg-h9qr-ws",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/ws/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "f3f954a7ebdb2037",
       "tool": "grype",
       "rule": "GHSA-37g9-w4hg-h9qr-ws",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "79a6340b3651c3ec",
+      "tool": "grype",
+      "rule": "GHSA-3j7m-hmh3-9jmp-sanitize-html",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4027,12 +6128,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "9c3047c7f020e971",
+      "tool": "grype",
+      "rule": "GHSA-446m-mv8f-q348-moment",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/express-jwt/node_modules/moment/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "ff7e77f9834d0e7b",
       "tool": "grype",
       "rule": "GHSA-446m-mv8f-q348-moment",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "7b616583762951ec",
+      "tool": "grype",
+      "rule": "GHSA-4992-7rv2-5pvq-undici",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4049,6 +6172,17 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "99fa0fe4fa4bb316",
+      "tool": "grype",
+      "rule": "GHSA-4mjr-xmp4-gh2g-qs",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/qs/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "66ce05d59cb9b652",
       "tool": "grype",
       "rule": "GHSA-4mjr-xmp4-gh2g-qs",
@@ -4060,12 +6194,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "efaf2548248b4f4f",
+      "tool": "grype",
+      "rule": "GHSA-4p3w-j4w9-5jqw-moment",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/moment/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "c9d1e0b83bef20b1",
       "tool": "grype",
       "rule": "GHSA-4p3w-j4w9-5jqw-moment",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "143efa13ea73c292",
+      "tool": "grype",
+      "rule": "GHSA-4xc9-xhrj-v574-lodash",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/node_modules/lodash/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4104,12 +6260,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "5b074bbf7aedd141",
+      "tool": "grype",
+      "rule": "GHSA-5mrr-rgp6-x4gr-marsdb",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/marsdb/package.json:1",
+      "severity": "critical",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "e783c017138b8331",
       "tool": "grype",
       "rule": "GHSA-5mrr-rgp6-x4gr-marsdb",
       "location": "package-lock.json:1",
       "severity": "critical",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "93af22a63d2d70f0",
+      "tool": "grype",
+      "rule": "GHSA-5p4m-2wfm-xmqj-js-yaml",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/js-yaml/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4126,6 +6304,17 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "3b8940723cbbe984",
+      "tool": "grype",
+      "rule": "GHSA-5pm8-86m8-9m6r-basic-ftp",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/basic-ftp/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "1e588dedfd81b723",
       "tool": "grype",
       "rule": "GHSA-5pm8-86m8-9m6r-basic-ftp",
@@ -4137,12 +6326,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "523100a5a20b45c8",
+      "tool": "grype",
+      "rule": "GHSA-5qxq-cgm8-6j7r-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "7dc711658ebd9c54",
       "tool": "grype",
       "rule": "GHSA-5qxq-cgm8-6j7r-tar",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "c1e47eee490afcc3",
+      "tool": "grype",
+      "rule": "GHSA-5v7r-6r5c-r473-file-type",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/file-type/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4170,12 +6381,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "6ae919b7ea96c10a",
+      "tool": "grype",
+      "rule": "GHSA-6g6m-m6h5-w9gf-express-jwt",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/express-jwt/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "30e744be4368e916",
       "tool": "grype",
       "rule": "GHSA-6g6m-m6h5-w9gf-express-jwt",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "8279eaf6fae04f0e",
+      "tool": "grype",
+      "rule": "GHSA-6j4f-fj2g-mc7p-brace-expansion",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/brace-expansion/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4192,12 +6425,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "2ff9afe10a836cb2",
+      "tool": "grype",
+      "rule": "GHSA-6pq8-jhm2-2vcw-qs",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/qs/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "74f20a46951d321a",
       "tool": "grype",
       "rule": "GHSA-6pq8-jhm2-2vcw-qs",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "b16d0825a6174817",
+      "tool": "grype",
+      "rule": "GHSA-7c32-79xj-j3jp-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4214,12 +6469,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "33f82220f561631b",
+      "tool": "grype",
+      "rule": "GHSA-7f5c-rpf4-86p8-hbs",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/hbs/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "e152640fcbb64140",
       "tool": "grype",
       "rule": "GHSA-7f5c-rpf4-86p8-hbs",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "bbfd1f749105afca",
+      "tool": "grype",
+      "rule": "GHSA-83g3-92jg-28cx-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4247,12 +6524,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "e946af7b3fe38d43",
+      "tool": "grype",
+      "rule": "GHSA-869p-cjfg-cm3x-jws",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/jws/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "43eaafafb7c6cb46",
       "tool": "grype",
       "rule": "GHSA-869p-cjfg-cm3x-jws",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "8a7b37e14b74f9ab",
+      "tool": "grype",
+      "rule": "GHSA-87vv-r9j6-g5qv-moment",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/express-jwt/node_modules/moment/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4269,12 +6568,45 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "dbbac5a2316534fe",
+      "tool": "grype",
+      "rule": "GHSA-8cf7-32gw-wr33-jsonwebtoken",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/express-jwt/node_modules/jsonwebtoken/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "7d059ae9933eca4a",
+      "tool": "grype",
+      "rule": "GHSA-8cf7-32gw-wr33-jsonwebtoken",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/jsonwebtoken/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "522451261250856e",
       "tool": "grype",
       "rule": "GHSA-8cf7-32gw-wr33-jsonwebtoken",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "5cd28093308ee37b",
+      "tool": "grype",
+      "rule": "GHSA-8g4m-cjm2-96wq-notevil",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/notevil/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4291,12 +6623,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "e3fa54d762c44f21",
+      "tool": "grype",
+      "rule": "GHSA-8hfj-j24r-96c4-moment",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/express-jwt/node_modules/moment/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "024d86028c669dcc",
       "tool": "grype",
       "rule": "GHSA-8hfj-j24r-96c4-moment",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "105a9d6943df30ac",
+      "tool": "grype",
+      "rule": "GHSA-8qq5-rm4j-mr97-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4313,12 +6667,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "7cd314401f2f7180",
+      "tool": "grype",
+      "rule": "GHSA-8r5x-fm3f-whwj-handlebars",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/handlebars/package.json:1",
+      "severity": "critical",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "effb1cff7ef1ba37",
       "tool": "grype",
       "rule": "GHSA-8r5x-fm3f-whwj-handlebars",
       "location": "package-lock.json:1",
       "severity": "critical",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "e13607b9eaa6903d",
+      "tool": "grype",
+      "rule": "GHSA-8x88-c5mf-7j5w-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4335,12 +6711,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "d8c6d6f361ba2943",
+      "tool": "grype",
+      "rule": "GHSA-8xcm-r25x-g524-undici",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "5d3266dea2d5fbd6",
       "tool": "grype",
       "rule": "GHSA-8xcm-r25x-g524-undici",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "e3ff6500dff696d3",
+      "tool": "grype",
+      "rule": "GHSA-9239-v992-p74f-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4368,6 +6766,17 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "ff195bb998196d20",
+      "tool": "grype",
+      "rule": "GHSA-9f6g-j8ch-79g4-morgan",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/morgan/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "7647063837d3b538",
       "tool": "grype",
       "rule": "GHSA-9f6g-j8ch-79g4-morgan",
@@ -4379,12 +6788,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "27a56f0e34c7b063",
+      "tool": "grype",
+      "rule": "GHSA-9fm3-97px-rjf6-undici",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "f55db5780f7d80c0",
       "tool": "grype",
       "rule": "GHSA-9fm3-97px-rjf6-undici",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "2b48987412487b3f",
+      "tool": "grype",
+      "rule": "GHSA-9hmx-4f52-v64x-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4412,12 +6843,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "d284692ff9e58f96",
+      "tool": "grype",
+      "rule": "GHSA-9ppj-qmqm-q256-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "8490bdd8b02a66db",
       "tool": "grype",
       "rule": "GHSA-9ppj-qmqm-q256-tar",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "2061ab5201a2332c",
+      "tool": "grype",
+      "rule": "GHSA-c475-qrg2-pj4r-basic-ftp",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/basic-ftp/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4434,12 +6887,56 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "2afd083d5b5820e7",
+      "tool": "grype",
+      "rule": "GHSA-c6wh-w8c3-cv3g-glob",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/rimraf/node_modules/glob/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "53932c35c3c08ed9",
+      "tool": "grype",
+      "rule": "GHSA-c6wh-w8c3-cv3g-glob",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/glob/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "acce35ddef61daaa",
       "tool": "grype",
       "rule": "GHSA-c6wh-w8c3-cv3g-glob",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "6e52d89df2d65245",
+      "tool": "grype",
+      "rule": "GHSA-c7hr-j4mj-j2w6-jsonwebtoken",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/express-jwt/node_modules/jsonwebtoken/package.json:1",
+      "severity": "critical",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "e7df5cf6cf60c6f5",
+      "tool": "grype",
+      "rule": "GHSA-c7hr-j4mj-j2w6-jsonwebtoken",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/jsonwebtoken/package.json:1",
+      "severity": "critical",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4456,12 +6953,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "debee3ad57edeaff",
+      "tool": "grype",
+      "rule": "GHSA-c8pq-854x-25q2-engine.io",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/engine.io/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "b932d46cb8bbb406",
       "tool": "grype",
       "rule": "GHSA-c8pq-854x-25q2-engine.io",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "8c3945e2cd67a3b7",
+      "tool": "grype",
+      "rule": "GHSA-cgfm-xwp7-2cvr-sanitize-html",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4478,12 +6997,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "59634c1d7720a6be",
+      "tool": "grype",
+      "rule": "GHSA-cv27-6wvh-8x7j-sanitize-html",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "ffc96c7d1a4a4408",
       "tool": "grype",
       "rule": "GHSA-cv27-6wvh-8x7j-sanitize-html",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "d4f902facba3aa04",
+      "tool": "grype",
+      "rule": "GHSA-ffhw-4r4q-5cwv-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4500,12 +7041,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "6fd0c2ab3ebf9667",
+      "tool": "grype",
+      "rule": "GHSA-fvqr-27wr-82fm-lodash",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/node_modules/lodash/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "52dbef576d9b8b4a",
       "tool": "grype",
       "rule": "GHSA-fvqr-27wr-82fm-lodash",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "2ee731ae83715240",
+      "tool": "grype",
+      "rule": "GHSA-g8m3-5g58-fq7m-undici",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4522,12 +7085,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "405f2cd199ebaa8a",
+      "tool": "grype",
+      "rule": "GHSA-g9mf-h72j-4rw9-undici",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "d6ae2984e768b6ca",
       "tool": "grype",
       "rule": "GHSA-g9mf-h72j-4rw9-undici",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "5b70b7b44cb3be52",
+      "tool": "grype",
+      "rule": "GHSA-gjcw-v447-2w7q-jws",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/jws/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4544,12 +7129,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "67880c31e13983c7",
+      "tool": "grype",
+      "rule": "GHSA-gvrf-jx37-rjv5-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "fb17576c003c8b50",
       "tool": "grype",
       "rule": "GHSA-gvrf-jx37-rjv5-tar",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "37020069e3ae8e7e",
+      "tool": "grype",
+      "rule": "GHSA-gvwx-54wh-qm9j-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4566,12 +7173,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "bb87a133f21d1a31",
+      "tool": "grype",
+      "rule": "GHSA-gxm5-99cw-xjw9-@fastify/busboy",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/@fastify/busboy/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "ceaf2161b486f3ae",
       "tool": "grype",
       "rule": "GHSA-gxm5-99cw-xjw9-@fastify/busboy",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "042b3f1db4d0ea55",
+      "tool": "grype",
+      "rule": "GHSA-h3mg-xc3c-68pw-ip-address",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/ip-address/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4588,12 +7217,45 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "39875e3f3226fbf2",
+      "tool": "grype",
+      "rule": "GHSA-hjrf-2m68-5959-jsonwebtoken",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/express-jwt/node_modules/jsonwebtoken/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "77a3a76877f3681b",
+      "tool": "grype",
+      "rule": "GHSA-hjrf-2m68-5959-jsonwebtoken",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/jsonwebtoken/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "08d244057ba994cc",
       "tool": "grype",
       "rule": "GHSA-hjrf-2m68-5959-jsonwebtoken",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "9dae01fcec9c7d18",
+      "tool": "grype",
+      "rule": "GHSA-hqgx-p3r3-2cfg-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4610,12 +7272,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "267fc87cd415880a",
+      "tool": "grype",
+      "rule": "GHSA-j6r3-76f7-8jcv-ip-address",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/ip-address/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "ed215fe471ccfd42",
       "tool": "grype",
       "rule": "GHSA-j6r3-76f7-8jcv-ip-address",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "efeb650762f78007",
+      "tool": "grype",
+      "rule": "GHSA-jf85-cpcp-j695-lodash",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/node_modules/lodash/package.json:1",
+      "severity": "critical",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4632,12 +7316,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "30b2fce9b3b39166",
+      "tool": "grype",
+      "rule": "GHSA-jqcg-44mw-7w3h-proxy-addr",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/proxy-addr/package.json:1",
+      "severity": "critical",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "daef47a763058866",
       "tool": "grype",
       "rule": "GHSA-jqcg-44mw-7w3h-proxy-addr",
       "location": "package-lock.json:1",
       "severity": "critical",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "0b359204ab0906b5",
+      "tool": "grype",
+      "rule": "GHSA-jxfw-x594-9x9m-morgan",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/morgan/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4654,12 +7360,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "e10f86d7190501d8",
+      "tool": "grype",
+      "rule": "GHSA-jxwj-j7wr-gfrw-sanitize-html",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "86a45ca0a54145c5",
       "tool": "grype",
       "rule": "GHSA-jxwj-j7wr-gfrw-sanitize-html",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "f7f351b098787c78",
+      "tool": "grype",
+      "rule": "GHSA-m8rv-5g2x-5cg5-undici",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4676,12 +7404,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "dce8e1380fef5f15",
+      "tool": "grype",
+      "rule": "GHSA-mhqm-9wj8-w7r4-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "ed23712d78bedc75",
       "tool": "grype",
       "rule": "GHSA-mhqm-9wj8-w7r4-tar",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "42a0cbf8786f7e5f",
+      "tool": "grype",
+      "rule": "GHSA-mjxr-4v3x-q3m4-sanitize-html",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4698,12 +7448,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "a65e01b1e8ff11ad",
+      "tool": "grype",
+      "rule": "GHSA-mpg7-vg3p-wc3m-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "970a5f8bd692f937",
       "tool": "grype",
       "rule": "GHSA-mpg7-vg3p-wc3m-tar",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "9ffc4fc834da6455",
+      "tool": "grype",
+      "rule": "GHSA-mrhx-c7xc-m3w5-zod",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/zod/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4720,12 +7492,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "7754b51a9d780077",
+      "tool": "grype",
+      "rule": "GHSA-p88m-4jfj-68fv-undici",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "74a2d9caecd0cd2c",
       "tool": "grype",
       "rule": "GHSA-p88m-4jfj-68fv-undici",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "7569e1c533e540de",
+      "tool": "grype",
+      "rule": "GHSA-p8wg-vrv2-v86f-handlebars",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/handlebars/package.json:1",
+      "severity": "critical",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4742,12 +7536,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "94bc0c543ed24363",
+      "tool": "grype",
+      "rule": "GHSA-q2hr-2g5m-vwhr-brace-expansion",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/brace-expansion/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "29ea56e569c755b9",
       "tool": "grype",
       "rule": "GHSA-q2hr-2g5m-vwhr-brace-expansion",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "75ae1a333125ec46",
+      "tool": "grype",
+      "rule": "GHSA-q7qp-rjg7-q26m-multer",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/multer/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4764,12 +7580,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "e698afa46b9e9be8",
+      "tool": "grype",
+      "rule": "GHSA-qffp-2rhf-9h96-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "d85b6eaaebe402d4",
       "tool": "grype",
       "rule": "GHSA-qffp-2rhf-9h96-tar",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "e30be5b22743c432",
+      "tool": "grype",
+      "rule": "GHSA-qhr7-859c-m2p7-brace-expansion",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/brace-expansion/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4786,12 +7624,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "7cbf80294c98b0b0",
+      "tool": "grype",
+      "rule": "GHSA-qhxp-v273-g94h-sanitize-html",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "ef5f377c719f07a6",
       "tool": "grype",
       "rule": "GHSA-qhxp-v273-g94h-sanitize-html",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "ee6816785f47f5c7",
+      "tool": "grype",
+      "rule": "GHSA-qrxm-fqhp-jwvm-undici",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4808,12 +7668,45 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "924bfebdc304cc19",
+      "tool": "grype",
+      "rule": "GHSA-qv2w-fc3h-pm27-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "d9b7a041520f2784",
       "tool": "grype",
       "rule": "GHSA-qv2w-fc3h-pm27-tar",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "fa72fc6f50dc1192",
+      "tool": "grype",
+      "rule": "GHSA-qwph-4952-7xr6-jsonwebtoken",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/express-jwt/node_modules/jsonwebtoken/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "bcf79a9dff911ef2",
+      "tool": "grype",
+      "rule": "GHSA-qwph-4952-7xr6-jsonwebtoken",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/jsonwebtoken/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4830,12 +7723,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "9aef7b72ef63effd",
+      "tool": "grype",
+      "rule": "GHSA-r292-9mhp-454m-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "3ba100176d57a325",
       "tool": "grype",
       "rule": "GHSA-r292-9mhp-454m-tar",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "19357874b917bbe8",
+      "tool": "grype",
+      "rule": "GHSA-r4jh-29pc-gfqr-basic-ftp",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/basic-ftp/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4852,12 +7767,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "ea7e87bb466c1028",
+      "tool": "grype",
+      "rule": "GHSA-r53p-7pc4-xj5r-undici",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "894d8f8ff86afbf8",
       "tool": "grype",
       "rule": "GHSA-r53p-7pc4-xj5r-undici",
       "location": "package-lock.json:1",
       "severity": "low",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "f6f2d374bb673543",
+      "tool": "grype",
+      "rule": "GHSA-r6q2-hw4h-h46w-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4885,12 +7822,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "1a467820eb860645",
+      "tool": "grype",
+      "rule": "GHSA-rg76-677x-56q9-crypto-js",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/crypto-js/package.json:1",
+      "severity": "critical",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "465ac145cda0f61d",
       "tool": "grype",
       "rule": "GHSA-rg76-677x-56q9-crypto-js",
       "location": "package-lock.json:1",
       "severity": "critical",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "4204ad3df76b20da",
+      "tool": "grype",
+      "rule": "GHSA-rjqq-98f6-6j3r-sanitize-html",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4907,12 +7866,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "4a69cafb675396d0",
+      "tool": "grype",
+      "rule": "GHSA-rm97-x556-q36h-sanitize-html",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "482c532d66b3d2db",
       "tool": "grype",
       "rule": "GHSA-rm97-x556-q36h-sanitize-html",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "f24679940401a929",
+      "tool": "grype",
+      "rule": "GHSA-rpw4-54j3-4h4q-ip-address",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/ip-address/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4940,12 +7921,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "24b3a05b13b8dfb5",
+      "tool": "grype",
+      "rule": "GHSA-rvg8-pwq2-xj7q-base64url",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/base64url/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "397c1d38aedb8296",
       "tool": "grype",
       "rule": "GHSA-rvg8-pwq2-xj7q-base64url",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "d8959fd1e3f32c75",
+      "tool": "grype",
+      "rule": "GHSA-rxp7-6hxx-x8q5-ip-address",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/ip-address/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4962,12 +7965,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "1aefac85092448b6",
+      "tool": "grype",
+      "rule": "GHSA-v3r7-h72x-cjcm-undici",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "ab2486c945b24edb",
       "tool": "grype",
       "rule": "GHSA-v3r7-h72x-cjcm-undici",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "13323956b7d246e5",
+      "tool": "grype",
+      "rule": "GHSA-v775-f652-7rv6-engine.io",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/engine.io/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -4984,12 +8009,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "ca59b01a374b0daa",
+      "tool": "grype",
+      "rule": "GHSA-v9p9-hfj2-hcw8-undici",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "34bc2df78f8833db",
       "tool": "grype",
       "rule": "GHSA-v9p9-hfj2-hcw8-undici",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "bdf3daaf5fda6ce6",
+      "tool": "grype",
+      "rule": "GHSA-vc2v-76pw-4v95-compression",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/compression/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -5017,12 +8064,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "ee4b18dd14749b99",
+      "tool": "grype",
+      "rule": "GHSA-vmf3-w455-68vh-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "335a3823bfa938be",
       "tool": "grype",
       "rule": "GHSA-vmf3-w455-68vh-tar",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "662d057e80342acd",
+      "tool": "grype",
+      "rule": "GHSA-vpq2-c234-7xj6-@tootallnate/once",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/@tootallnate/once/package.json:1",
+      "severity": "low",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -5039,6 +8108,17 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "f9471a1d1429f9f7",
+      "tool": "grype",
+      "rule": "GHSA-vrm6-8vpv-qv8q-undici",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "3d41bdd5e8ca211b",
       "tool": "grype",
       "rule": "GHSA-vrm6-8vpv-qv8q-undici",
@@ -5050,12 +8130,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "944f2058af862704",
+      "tool": "grype",
+      "rule": "GHSA-vxpw-j846-p89q-undici",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/undici/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "6946788a71727169",
       "tool": "grype",
       "rule": "GHSA-vxpw-j846-p89q-undici",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "42f4f9927eeb2dca",
+      "tool": "grype",
+      "rule": "GHSA-w5hq-g745-h8pq-uuid",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/uuid/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -5083,6 +8185,17 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "a67eae0aa0a3b446",
+      "tool": "grype",
+      "rule": "GHSA-w8wr-v893-vjvp-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "bfb803b64847ac5f",
       "tool": "grype",
       "rule": "GHSA-w8wr-v893-vjvp-tar",
@@ -5105,12 +8218,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "dfbed772b2131632",
+      "tool": "grype",
+      "rule": "GHSA-wpwg-r92p-fjjh-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "9cc6bff71bedb4c9",
       "tool": "grype",
       "rule": "GHSA-wpwg-r92p-fjjh-tar",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "c5cf02b0205b6fd4",
+      "tool": "grype",
+      "rule": "GHSA-x3q4-9hxx-gx8m-sanitize-html",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -5127,6 +8262,17 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "6d0d62d92e9d3caa",
+      "tool": "grype",
+      "rule": "GHSA-x5fp-wj9c-mxmx-qs",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/qs/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "f0fc0298cd1da5f3",
       "tool": "grype",
       "rule": "GHSA-x5fp-wj9c-mxmx-qs",
@@ -5138,12 +8284,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "b77e4a1cc1f5a569",
+      "tool": "grype",
+      "rule": "GHSA-x8mw-p69m-v3mx-@fastify/busboy",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/@fastify/busboy/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "b77d3bee652ee0b5",
       "tool": "grype",
       "rule": "GHSA-x8mw-p69m-v3mx-@fastify/busboy",
       "location": "package-lock.json:1",
       "severity": "high",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "8b4e5ef4cac4a672",
+      "tool": "grype",
+      "rule": "GHSA-xc6g-ggrc-qq4r-sanitize-html",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -5171,6 +8339,17 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "a69561fe635d5f71",
+      "tool": "grype",
+      "rule": "GHSA-xm6h-2993-3ch9-tar",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sqlite3/node_modules/tar/package.json:1",
+      "severity": "high",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "3866c7151d94be81",
       "tool": "grype",
       "rule": "GHSA-xm6h-2993-3ch9-tar",
@@ -5182,12 +8361,34 @@
       "expires": "2027-03-08"
     },
     {
+      "id": "279ba7622738a34e",
+      "tool": "grype",
+      "rule": "GHSA-xw65-4hp5-5hc7-handlebars",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/handlebars/package.json:1",
+      "severity": "medium",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
       "id": "36638d6c58fa3f06",
       "tool": "grype",
       "rule": "GHSA-xw65-4hp5-5hc7-handlebars",
       "location": "package-lock.json:1",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
+      "owner": "appsec",
+      "accepted": "2026-12-08",
+      "expires": "2027-03-08"
+    },
+    {
+      "id": "2fd9cac9b54a0670",
+      "tool": "grype",
+      "rule": "GHSA-xwcq-pm8m-c4vf-crypto-js",
+      "location": "image/juice-shop/juice-shop/juice-shop/node_modules/crypto-js/package.json:1",
+      "severity": "critical",
+      "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
