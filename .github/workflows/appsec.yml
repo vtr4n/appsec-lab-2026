@@ -1,0 +1,60 @@
+# Static security pipeline: the same ./lab commands as a local run.
+name: appsec-static
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"   # weekly: new CVEs show up even when the code has not changed
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write   # upload SARIF to code scanning
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cache pinned tools
+        uses: actions/cache@v6
+        with:
+          path: |
+            bin
+            downloads
+            tools/*/
+          key: lab-tools-static-${{ runner.os }}-${{ hashFiles('tools/versions', 'scripts/install-tools.sh') }}
+
+      - name: Install tools (checksums verified, ZAP skipped)
+        run: SKIP_ZAP=1 ./lab install
+
+      - name: Fetch target
+        run: ./lab target
+
+      - name: Rule tests
+        run: ./lab test-rules
+
+      - name: Scan and gate
+        run: ./lab static
+
+      - name: Gate summary
+        if: always()
+        run: cat reports/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload SARIF to code scanning
+        if: always() && github.event.repository.visibility == 'public'
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: reports
+
+      - name: Keep reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: appsec-static-reports
+          path: reports/
+          retention-days: 30

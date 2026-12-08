@@ -1,0 +1,68 @@
+# DAST: start Juice Shop on 127.0.0.1 inside the job and run the ZAP plan.
+# About 10 minutes, so it runs weekly and on demand rather than on every push.
+name: appsec-dast
+on:
+  schedule:
+    - cron: "43 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24   # must match the Juice Shop release (node24 build)
+
+      - name: Cache pinned tools
+        uses: actions/cache@v6
+        with:
+          path: |
+            bin
+            downloads
+            tools/*/
+          key: lab-tools-dast-${{ runner.os }}-${{ hashFiles('tools/versions', 'scripts/install-tools.sh') }}
+
+      - name: Install tools (checksums verified)
+        run: ./lab install
+
+      - name: Fetch target
+        run: ./lab target
+
+      - name: ZAP scan
+        run: ./lab dast
+
+      - name: Gate
+        run: ./lab gate
+
+      - name: Gate summary
+        if: always()
+        run: cat reports/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Upload SARIF to code scanning
+        if: always() && github.event.repository.visibility == 'public'
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: reports/zap.sarif
+          category: dast
+
+      - name: Keep reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: appsec-dast-reports
+          path: |
+            reports/zap.html
+            reports/zap.sarif
+            reports/summary.md
+            reports/juice-shop.log
+          retention-days: 30
