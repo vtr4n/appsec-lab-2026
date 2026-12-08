@@ -140,6 +140,35 @@ The gate and DefectDojo do different jobs: the gate decides whether a build
 passes, with exceptions reviewed in git; DefectDojo is where findings are
 triaged and tracked over time.
 
+## Fixing a finding
+
+Fixes to Juice Shop live in `patches/` and are applied by `./lab target`, so
+local runs and CI scan "upstream + our patches":
+
+- `patches/juice-shop-src/*.patch`: the TypeScript source (static scans).
+- `patches/juice-shop-run/*.patch`: the prebuilt release (DAST runs this).
+
+The source is reset to the pinned tag before patching and each patch is
+verified with a reverse check, so a patch that does not apply stops the run.
+
+Workflow, as done for `0001-search-sqli-bound-parameters.patch`:
+
+1. Record the state: `./lab static`, `./lab import-ci --local`.
+2. Fix the code in `targets/`, check it by hand (`./lab serve`, curl).
+3. Rescan: the gate lists the findings as "accepted but no longer found";
+   a reimport marks them mitigated in DefectDojo.
+4. Save the fix as patches, remove the fixed findings from
+   `.security-baseline.json`, and open a pull request. Without the patch the
+   gate now fails, so the bug cannot quietly come back.
+
+The search SQL injection fix closed three findings: two Semgrep rules
+(including the lab's own `lab.sql-query-template-literal`) and ZAP's SQL
+injection alert. Juice Shop's union payload returns 0 rows after the fix.
+
+DAST note: ZAP reports some issues (missing CSP header, CORS) on a sample of
+URLs that changes between crawls, so DefectDojo closes and reopens a few of
+those findings on every DAST import. That is crawl noise, not fixes.
+
 ## Custom Semgrep rules
 
 `rules/semgrep/` has three rules, each with a test file (`./lab test-rules`):
