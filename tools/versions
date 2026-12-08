@@ -1,37 +1,49 @@
 # Pinned tool versions and SHA-256 hashes (sourced by scripts/install-tools.sh).
 # Hashes come from each project's published checksum list, checked 2026-12-08.
-# To upgrade: change the version, fetch the new published hash, update both lines.
+# To upgrade: change the version (Renovate does this, see renovate.json), then
+# run ./lab update-hashes to fetch the new published hashes, and check the diff.
+# Each "# renovate:" comment tells Renovate where the version below it comes from.
 
+# renovate: datasource=github-releases depName=gitleaks/gitleaks
 GITLEAKS_VERSION=8.30.1
 GITLEAKS_SHA256=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
 
+# renovate: datasource=github-releases depName=aquasecurity/trivy
 TRIVY_VERSION=0.77.0
 TRIVY_SHA256=c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
 
+# renovate: datasource=github-releases depName=anchore/syft
 SYFT_VERSION=1.57.2
 SYFT_SHA256=ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b
 
+# renovate: datasource=github-releases depName=anchore/grype
 GRYPE_VERSION=0.122.1
 GRYPE_SHA256=f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538
 
+# renovate: datasource=github-releases depName=google/osv-scanner
 OSV_SCANNER_VERSION=2.7.1
 OSV_SCANNER_SHA256=fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
 
 # From zaproxy/zap-admin ZapVersions.xml (<linux> entry)
+# renovate: datasource=github-releases depName=zaproxy/zaproxy
 ZAP_VERSION=2.17.1
 ZAP_SHA256=422ef5424c291a6ed7154894e83df3f4e6fbad511465c0ceaf0fc47b0eb24a58
 
 # Python tools, installed into their own virtualenvs under tools/
+# renovate: datasource=pypi depName=semgrep
 SEMGREP_VERSION=1.188.0
+# renovate: datasource=pypi depName=checkov
 CHECKOV_VERSION=3.4.14
 
 # Target app. Juice Shop publishes only an MD5; the SHA-256 is pinned on first
 # download (trust on first use) after the MD5 matched.
+# renovate: datasource=github-releases depName=juice-shop/juice-shop
 JUICE_SHOP_VERSION=20.5.0
 JUICE_SHOP_MD5=a2601b603b820be00f226cc40fcaab28
 JUICE_SHOP_SHA256=555199de5c06cbc7eae3dbbe9d7d30ba37b2ef6c088ad77d6c4c08812322109d
 
 # DefectDojo (run locally with Podman + docker-compose; see scripts/dojo.sh).
 # The compose file's SHA-256 was pinned on first download, 2026-12-08.
+# renovate: datasource=github-releases depName=DefectDojo/django-DefectDojo
 DEFECTDOJO_VERSION=3.6.0
 DEFECTDOJO_COMPOSE_SHA256=73e404ea288f7474af49580ab9f77470c853038bed8bbb4cc80f17e03d4c1768

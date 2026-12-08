@@ -143,6 +143,7 @@ cmd_digests() { python3 -I "$LAB/scripts/check-digests.py" "$LAB/images/images.t
 
 cmd_dojo()      { "$LAB/scripts/dojo.sh" "$@"; }
 cmd_import_ci() { "$LAB/scripts/import-ci.sh" "$@"; }
+cmd_update_hashes() { "$LAB/scripts/update-hashes.sh" "$@"; }
 
 cmd_gate()  { step "Gate (fail on $FAIL_ON+ not in baseline)"; python3 -I "$LAB/scripts/gate.py" check "$REPORTS" "$BASELINE" --fail-on "$FAIL_ON" --root "$TARGET_SRC"; }
 cmd_accept() { python3 -I "$LAB/scripts/gate.py" accept "$REPORTS" "$BASELINE" --root "$TARGET_SRC" "$@"; }
@@ -192,6 +193,9 @@ Scans (reports go to reports/, all SARIF)
                  Docker needed); writes reports/images/comparison.md, and the
                  "gate" image's findings go to the gate. Uses vex/openvex.json if present
   digests        report which pinned images in images/images.txt have a newer digest
+  update-hashes [--check]
+                 refresh the scanner SHA-256s in tools/versions from the published
+                 checksums (after Renovate bumps a version)
   static         secrets + sast + deps + iac + image --gate + gate   (what CI runs)
   all            static + dast + gate                  (about 20 minutes)
 
@@ -224,5 +228,6 @@ case "$cmd" in
   test-rules) cmd_test_rules ;;
   dojo) cmd_dojo "$@" ;;
   import-ci) cmd_import_ci "$@" ;;
+  update-hashes) cmd_update_hashes "$@" ;;
   *) echo "Unknown command: $cmd" >&2; cmd_help; exit 2 ;;
 esac

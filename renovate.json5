@@ -1,0 +1,117 @@
+// Renovate: opens pull requests that update the lab's pinned versions.
+// Every pull request runs through the appsec workflows, so an update that
+// brings new findings fails the gate like any other change.
+// Nothing is merged automatically: a person reviews each pull request.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "config:recommended",
+    // Pin GitHub Actions to commit SHAs (tags can be moved), keep the tag in a comment
+    "helpers:pinGitHubActionDigests",
+  ],
+  labels: ["dependencies"],
+
+  // Wait a week after a release: a hijacked or broken release is usually
+  // found and pulled by then. Routine updates are batched on Monday mornings.
+  minimumReleaseAge: "7 days",
+  internalChecksFilter: "strict",
+  schedule: ["before 6am on monday"],
+  prConcurrentLimit: 5,
+
+  // Security fixes skip the schedule and the waiting time.
+  // osvVulnerabilityAlerts uses osv.dev, so it works without GitHub's own alerts.
+  osvVulnerabilityAlerts: true,
+  vulnerabilityAlerts: {
+    labels: ["dependencies", "security"],
+    schedule: ["at any time"],
+    minimumReleaseAge: null,
+  },
+
+  // patches/: the sanitize-html module must match the version in the source
+  // patch (0002), which Renovate cannot edit; upgrade both together by hand.
+  // targets/, downloads/, defectdojo/upstream/: downloaded, not ours.
+  ignorePaths: ["patches/**", "targets/**", "downloads/**", "defectdojo/upstream/**"],
+
+  customManagers: [
+    {
+      // tools/versions: a "# renovate:" comment above each *_VERSION line
+      customType: "regex",
+      managerFilePatterns: ["/^tools/versions$/"],
+      matchStrings: [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[A-Z_]+_VERSION=(?<currentValue>\\S+)",
+      ],
+    },
+    {
+      // images/images.txt: "name | registry/repo:tag@sha256:... | role"
+      customType: "regex",
+      managerFilePatterns: ["/^images/images\\.txt$/"],
+      matchStrings: [
+        "\\|\\s*(?<depName>[a-z0-9.-]+(?:/[a-z0-9._-]+)+):(?<currentValue>[^\\s@|]+)@(?<currentDigest>sha256:[a-f0-9]{64})",
+      ],
+      datasourceTemplate: "docker",
+    },
+  ],
+
+  packageRules: [
+    {
+      // Release tags: plain x.y.z only (skips DefectDojo's "nightly-dev",
+      // ZAP's weekly builds and other pre-releases)
+      matchDatasources: ["github-releases"],
+      extractVersion: "^v?(?<version>\\d+\\.\\d+\\.\\d+)$",
+    },
+    {
+      matchManagers: ["github-actions"],
+      groupName: "GitHub Actions",
+    },
+    {
+      // Scanners: one weekly pull request for all of them
+      matchFileNames: ["tools/versions"],
+      matchDepNames: [
+        "gitleaks/gitleaks", "aquasecurity/trivy", "anchore/syft", "anchore/grype",
+        "google/osv-scanner", "zaproxy/zaproxy", "semgrep", "checkov",
+      ],
+      groupName: "scanners",
+      prBodyNotes: [
+        "**Before merging:** run `./lab update-hashes` on this branch and commit the new `*_SHA256` lines; CI refuses the downloads until then. New scanner versions often report new findings: check the gate result before accepting anything into the baseline.",
+      ],
+    },
+    {
+      // The target app, as source (tools/versions) and as image (images.txt):
+      // a big change (patches may stop applying, the baseline moves), so it
+      // waits for approval on the Dependency Dashboard issue.
+      matchDepNames: ["juice-shop/juice-shop", "docker.io/bkimminich/juice-shop"],
+      groupName: "Juice Shop",
+      dependencyDashboardApproval: true,
+      // Registries publish no release dates, so a minimum age would hold the
+      // image update forever; the approval above is the waiting step here.
+      minimumReleaseAge: null,
+      prBodyNotes: [
+        "**Before merging:** update `JUICE_SHOP_MD5` and `JUICE_SHOP_SHA256` in `tools/versions`, check that every patch in `patches/` still applies (`./lab target`), and review the gate: the baseline will need work.",
+      ],
+    },
+    {
+      // DefectDojo runs only locally, so CI does not test it: approval first
+      matchDepNames: ["DefectDojo/django-DefectDojo"],
+      dependencyDashboardApproval: true,
+      prBodyNotes: [
+        "**Before merging:** update `DEFECTDOJO_COMPOSE_SHA256` after checking the new compose file, back up the database, then `./lab dojo up` and an `./lab import-ci` to test it locally.",
+      ],
+    },
+    {
+      // Comparison base images: keep the tag (node:24, latest...), refresh the
+      // digest once a month; they only feed the comparison table
+      matchFileNames: ["images/images.txt"],
+      matchDepNames: ["!docker.io/bkimminich/juice-shop"],
+      matchUpdateTypes: ["major", "minor", "patch"],
+      enabled: false,
+    },
+    {
+      matchFileNames: ["images/images.txt"],
+      matchDepNames: ["!docker.io/bkimminich/juice-shop"],
+      matchUpdateTypes: ["digest"],
+      groupName: "comparison image digests",
+      minimumReleaseAge: null, // no release dates for digests (see above)
+      schedule: ["before 6am on the first day of the month"],
+    },
+  ],
+}

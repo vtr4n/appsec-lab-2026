@@ -243,6 +243,27 @@ DAST note: ZAP reports some issues (missing CSP header, CORS) on a sample of
 URLs that changes between crawls, so DefectDojo closes and reopens a few of
 those findings on every DAST import. That is crawl noise, not fixes.
 
+## Dependency updates (Renovate)
+
+[`renovate.json5`](renovate.json5) has Renovate open pull requests for the
+lab's own pins; each one runs through the gate like any other change, and
+nothing is merged automatically.
+
+| What | How |
+|---|---|
+| GitHub Actions | pinned to commit SHAs, one grouped pull request |
+| Scanners in `tools/versions` | one weekly "scanners" pull request; run `./lab update-hashes` on its branch to refresh the SHA-256s from the published checksums |
+| Comparison images in `images/images.txt` | digest refresh, monthly, tags kept |
+| Juice Shop (source and image), DefectDojo | only after approval on the Dependency Dashboard issue: patches, hashes and the baseline need work |
+
+Routine updates wait 7 days after a release (`minimumReleaseAge`), so a
+hijacked or broken release is usually pulled before it reaches the lab.
+Security fixes (from osv.dev) skip the wait and the schedule.
+
+Juice Shop's own dependencies (handlebars, lodash...) are not in this
+repository, so Renovate cannot update them here: that is the application
+team's repository in real life, and `patches/` in this lab.
+
 ## Custom Semgrep rules
 
 `rules/semgrep/` has three rules, each with a test file (`./lab test-rules`):
