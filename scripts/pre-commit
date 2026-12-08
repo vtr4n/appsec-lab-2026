@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# appsec-lab pre-commit hook: fast checks on what is being committed.
+# Installed by `./lab hooks REPO`. Skip once with `git commit --no-verify`.
+set -euo pipefail
+LAB="@LAB@"
+
+# 1. Secrets in the staged changes
+"$LAB/bin/gitleaks" git --staged --no-banner --redact --exit-code 1 . || {
+  echo "pre-commit: gitleaks found a possible secret in the staged changes." >&2
+  echo "If it is a false positive, add a '# gitleaks:allow' comment on that line." >&2
+  exit 1
+}
+
+# 2. Custom Semgrep rules on staged JS/TS files only (seconds, not minutes)
+mapfile -t files < <(git diff --cached --name-only --diff-filter=ACM -- '*.ts' '*.js' '*.tsx' '*.jsx')
+if (( ${#files[@]} )); then
+  "$LAB/bin/semgrep" scan --metrics=off --quiet --error \
+    --config "$LAB/rules/semgrep" "${files[@]}" || {
+    echo "pre-commit: Semgrep rules matched in staged files (see above)." >&2
+    exit 1
+  }
+fi

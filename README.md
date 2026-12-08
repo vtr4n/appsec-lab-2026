@@ -1,0 +1,126 @@
+# AppSec lab
+
+A local security pipeline: the scanners an application security team runs in CI,
+pointed at a deliberately vulnerable app (OWASP Juice Shop), plus a gate that
+decides what blocks a build and a baseline that records every accepted risk.
+
+Nothing is installed system-wide. Tools live in `bin/` and `tools/`, pinned in
+`tools/versions` and checked against SHA-256 hashes before use.
+
+## Quick start
+
+```sh
+./lab install     # scanners (about 600 MB with ZAP)
+./lab target      # Juice Shop source + prebuilt release
+./lab static      # secrets, SAST, SCA, IaC, then the gate (about 2 minutes)
+./lab dast        # ZAP against a local Juice Shop (about 15 minutes)
+./lab truth       # how many of Juice Shop's known bugs were found
+```
+
+Reports land in `reports/` as SARIF, with a readable `reports/summary.md`.
+Open SARIF files with the VS Code "SARIF Viewer" extension, or upload them to
+GitHub code scanning or DefectDojo.
+
+## What runs
+
+| Stage | Tool | Looks at |
+|---|---|---|
+| Secrets | gitleaks | every file in the source tree; staged changes in the pre-commit hook |
+| SAST | Semgrep (registry `p/default` + `rules/semgrep/`) | TypeScript/JavaScript source |
+| SBOM | Syft | lockfiles, as CycloneDX |
+| SCA | Grype (from the SBOM), OSV-Scanner (from lockfiles) | known CVEs in dependencies |
+| IaC / config | Checkov, Trivy config | Dockerfile, GitHub Actions, Terraform, Kubernetes, OpenAPI |
+| DAST | ZAP Automation Framework (`zap/plan.yaml`) | the running app: spider, AJAX spider, passive and active scan |
+| Gate | `scripts/gate.py` | all SARIF reports against `.security-baseline.json` |
+
+Grype and OSV-Scanner overlap on purpose: comparing two databases on the same
+lockfile shows how much SCA results depend on the tool. Cross-tool
+de-duplication is what a findings platform such as DefectDojo adds.
+
+## The gate and the baseline
+
+`./lab gate` fingerprints every finding (tool, rule, file, and the flagged code
+or line) and fails when a finding at `FAIL_ON` severity (default `high`) or above
+is not in `.security-baseline.json`, or when an accepted exception has expired.
+
+Accepting risk is an explicit, recorded decision:
+
+```sh
+# accept everything currently found, with a reason and a 90-day expiry
+./lab accept --reason "Juice Shop is intentionally vulnerable; pre-existing" --owner me
+# accept one rule only, never expiring
+./lab accept --tool grype --rule CVE-2024-0000 --reason "not reachable: dev dependency" --days 0
+```
+
+After that, `./lab gate` only fails on **new** problems. Accepted findings that
+are no longer reported are listed as "fixed?", to be removed from the baseline.
+
+Severity comes from each rule's `security-severity` score when present, else
+from the SARIF level. Two exceptions: gitleaks findings are always high, and
+Checkov findings are medium (Checkov marks every failed check as `error` unless
+it has a paid Prisma Cloud key).
+
+## Custom Semgrep rules
+
+`rules/semgrep/` has three rules, each with a test file (`./lab test-rules`):
+
+- `lab.sql-query-template-literal`: raw SQL built with template literals or string concatenation.
+- `lab.url-allowlist-substring-match`: allowlists checked with `includes()`/`startsWith()`
+  (open redirect / SSRF). It is the only rule that finds Juice Shop's redirect bug.
+- `lab.request-data-to-code-execution`: taint from `req.*` into `eval`, `Function` and `vm`.
+
+## Ground truth
+
+Juice Shop marks the vulnerable lines of its coding challenges with
+`vuln-code-snippet vuln-line` comments. `./lab truth` counts how many of those
+lines each tool flagged. That is recall on known bugs, not precision; most of
+what is missed is business logic and access control, which pattern-based tools
+cannot see. See `reports/ground-truth.md`.
+
+## Manual testing
+
+`./lab serve` runs Juice Shop on `127.0.0.1:3000` for Open Suite, Burp or a browser.
+
+## Safety
+
+- Juice Shop is started with `scripts/bind-localhost.cjs`, which forces it onto
+  127.0.0.1 so it is never reachable from the network.
+- ZAP listens on 127.0.0.1:8099 (`ZAP_PORT`), not 8080, which Open Suite uses,
+  and its heap is capped at 2 GB (`ZAP_MEM`).
+- Semgrep runs with `--metrics=off`.
+
+## Pre-commit hook
+
+`./lab hooks /path/to/repo` installs a hook that runs gitleaks on the staged
+changes and the custom Semgrep rules on staged JS/TS files.
+
+## Other targets
+
+Every scan takes `TARGET_SRC`, for example `TARGET_SRC=~/code/myapp ./lab static`.
+`./lab truth` only makes sense for Juice Shop.
+
+## CI
+
+Two GitHub Actions workflows call the same `./lab` commands as a local run:
+
+- `.github/workflows/appsec.yml` (static): every push and pull request, weekly
+  on Mondays (new CVEs appear even when the code does not change), and on
+  demand. Runs the Semgrep rule tests, `./lab static` and the gate.
+- `.github/workflows/appsec-dast.yml` (DAST): weekly and on demand, because it
+  takes about 10 minutes. Starts Juice Shop inside the job and runs the ZAP plan.
+
+Both write the gate summary to the run page, keep `reports/` as an artifact for
+30 days and, in a public repository, upload the SARIF files to code scanning
+(Security tab). Alerts for Juice Shop files show without a code view, because
+the target is fetched at run time rather than stored in the repository.
+
+The tool cache key includes `tools/versions`, so changing a pinned version
+reinstalls (and re-verifies) that tool.
+
+### Expected surprises
+
+- Semgrep's registry rules and the Grype/OSV/Trivy databases change over time.
+  A CI run can therefore report findings that were not there locally: that is
+  the pipeline working. Triage them, then fix or `./lab accept` with a reason.
+- The baseline's exceptions expire after 90 days by default (2027-03-08 for the
+  initial set); after that the gate fails until each one is reviewed again.

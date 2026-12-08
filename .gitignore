@@ -1,0 +1,7 @@
+# Downloaded and generated content: rebuild with ./lab install / ./lab target
+bin/
+downloads/
+targets/
+reports/
+tools/*/
+__pycache__/

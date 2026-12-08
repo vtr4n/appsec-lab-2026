@@ -1,0 +1,173 @@
+#!/usr/bin/env bash
+# AppSec lab pipeline. Run `./lab help` for the commands.
+# The same script is meant to be called by CI (`./lab static`), so a local run
+# and a CI run give the same results.
+set -euo pipefail
+
+LAB="$(cd "$(dirname "$0")" && pwd)"
+BIN="$LAB/bin"
+REPORTS="${REPORTS:-$LAB/reports}"
+TARGET_SRC="${TARGET_SRC:-$LAB/targets/juice-shop-src}"
+TARGET_RUN="${TARGET_RUN:-$LAB/targets/juice-shop-run}"
+TARGET_PORT="${TARGET_PORT:-3000}"
+TARGET_URL="${TARGET_URL:-http://127.0.0.1:$TARGET_PORT}"
+ZAP_PORT="${ZAP_PORT:-8099}"   # not 8080: Open Suite and other proxies use that
+ZAP_MEM="${ZAP_MEM:-2g}"       # JVM heap cap; zap.sh would otherwise take 1/4 of RAM
+BASELINE="${BASELINE:-$LAB/.security-baseline.json}"
+FAIL_ON="${FAIL_ON:-high}"
+
+step() { printf '\n\033[1;34m### %s\033[0m\n' "$*"; }
+need() { [[ -x "$BIN/$1" ]] || { echo "Missing $1: run ./lab install" >&2; exit 1; }; }
+need_src() { [[ -d "$TARGET_SRC" ]] || { echo "No source at $TARGET_SRC: run ./lab target" >&2; exit 1; }; }
+
+cmd_install() { "$LAB/scripts/install-tools.sh"; }
+cmd_target()  { "$LAB/scripts/get-target.sh"; }
+
+cmd_secrets() {
+  need gitleaks; need_src; mkdir -p "$REPORTS"
+  step "Secrets: gitleaks on $TARGET_SRC"
+  "$BIN/gitleaks" dir "$TARGET_SRC" --no-banner --redact \
+    --report-format sarif --report-path "$REPORTS/gitleaks.sarif" --exit-code 0
+}
+
+cmd_sast() {
+  need semgrep; need_src; mkdir -p "$REPORTS"
+  step "SAST: semgrep (registry p/default + rules/semgrep) on $TARGET_SRC"
+  # --metrics=off: send no usage data; registry rules are still downloaded.
+  ( cd "$TARGET_SRC" && "$BIN/semgrep" scan --metrics=off --quiet \
+      --config p/default --config "$LAB/rules/semgrep" \
+      --exclude 'rules/semgrep' --sarif --output "$REPORTS/semgrep.sarif" . )
+}
+
+cmd_deps() {
+  need syft; need grype; need osv-scanner; need_src; mkdir -p "$REPORTS"
+  step "SBOM: syft on $TARGET_SRC"
+  "$BIN/syft" scan "dir:$TARGET_SRC" -q -o "cyclonedx-json=$REPORTS/sbom.cdx.json"
+  step "SCA: grype on the SBOM"
+  "$BIN/grype" "sbom:$REPORTS/sbom.cdx.json" -q -o sarif --file "$REPORTS/grype.sarif"
+  step "SCA: osv-scanner on lockfiles (second opinion)"
+  "$BIN/osv-scanner" scan source -r --no-ignore --format sarif --output-file "$REPORTS/osv-scanner.sarif" \
+    "$TARGET_SRC" >/dev/null 2>&1 || true   # exits 1 when it finds anything
+  [[ -s "$REPORTS/osv-scanner.sarif" ]] || { echo "osv-scanner produced no report" >&2; return 1; }
+}
+
+cmd_iac() {
+  need checkov; need trivy; need_src; mkdir -p "$REPORTS"
+  step "IaC/config: checkov on $TARGET_SRC"
+  local tmp; tmp=$(mktemp -d)
+  "$BIN/checkov" -d "$TARGET_SRC" --quiet --compact --soft-fail \
+    --framework dockerfile github_actions kubernetes terraform openapi \
+    -o sarif --output-file-path "$tmp" >/dev/null
+  mv "$tmp/results_sarif.sarif" "$REPORTS/checkov.sarif"; rmdir "$tmp"
+  step "IaC/config: trivy config on $TARGET_SRC"
+  "$BIN/trivy" config --quiet --format sarif --output "$REPORTS/trivy-config.sarif" "$TARGET_SRC"
+}
+
+# Start the vulnerable app on 127.0.0.1 only; prints its PID
+start_target() {
+  [[ -d "$TARGET_RUN" ]] || { echo "No app at $TARGET_RUN: run ./lab target" >&2; exit 1; }
+  if curl -fs -o /dev/null "$TARGET_URL"; then
+    echo "Something already answers on $TARGET_URL: stop it first" >&2; exit 1
+  fi
+  ( cd "$TARGET_RUN" && PORT="$TARGET_PORT" NODE_ENV=production \
+      exec node --require "$LAB/scripts/bind-localhost.cjs" build/app ) \
+    >"$REPORTS/juice-shop.log" 2>&1 &
+  local pid=$! i
+  for i in $(seq 1 90); do
+    curl -fs -o /dev/null "$TARGET_URL" && { echo "$pid"; return; }
+    kill -0 "$pid" 2>/dev/null || { echo "App exited: see $REPORTS/juice-shop.log" >&2; exit 1; }
+    sleep 1
+  done
+  kill "$pid"; echo "App did not start within 90 s" >&2; exit 1
+}
+
+cmd_serve() {
+  mkdir -p "$REPORTS"
+  local pid; pid=$(start_target)
+  echo "Juice Shop is running on $TARGET_URL (PID $pid, bound to 127.0.0.1 only)."
+  echo "Point Open Suite or a browser at it. Press Ctrl+C to stop."
+  trap 'kill $pid 2>/dev/null; echo; echo stopped' INT TERM
+  wait "$pid" || true
+}
+
+cmd_dast() {
+  need zap.sh; mkdir -p "$REPORTS"
+  step "DAST: ZAP automation plan against $TARGET_URL (about 15 minutes)"
+  local pid; pid=$(start_target)
+  trap 'kill $pid 2>/dev/null || true' EXIT
+  TARGET_URL="$TARGET_URL" REPORT_DIR="$REPORTS" "$BIN/zap.sh" "-Xmx$ZAP_MEM" -cmd \
+    -dir "$LAB/tools/zap-home" -port "$ZAP_PORT" -host 127.0.0.1 \
+    -autorun "$LAB/zap/plan.yaml" 2>&1 | grep -v -E '^\s*$' | tail -40
+  kill "$pid" 2>/dev/null || true; trap - EXIT
+  # ZAP's sarif-json template appends .json; the gate reads *.sarif
+  [[ -f "$REPORTS/zap.sarif.json" ]] && mv -f "$REPORTS/zap.sarif.json" "$REPORTS/zap.sarif"
+  [[ -s "$REPORTS/zap.sarif" ]] || { echo "ZAP produced no SARIF report" >&2; return 1; }
+}
+
+cmd_gate()  { step "Gate (fail on $FAIL_ON+ not in baseline)"; python3 -I "$LAB/scripts/gate.py" check "$REPORTS" "$BASELINE" --fail-on "$FAIL_ON" --root "$TARGET_SRC"; }
+cmd_accept() { python3 -I "$LAB/scripts/gate.py" accept "$REPORTS" "$BASELINE" --root "$TARGET_SRC" "$@"; }
+cmd_truth() { python3 -I "$LAB/scripts/ground-truth.py" "$TARGET_SRC" "$REPORTS"; }
+cmd_test_rules() { need semgrep; "$BIN/semgrep" --metrics=off --test "$LAB/rules/semgrep"; }
+
+cmd_hooks() {
+  local repo="${1:?usage: ./lab hooks /path/to/repo}"
+  [[ -d "$repo/.git" ]] || { echo "$repo is not a git repository" >&2; exit 1; }
+  local hook="$repo/.git/hooks/pre-commit"
+  if [[ -e "$hook" ]] && ! grep -q 'appsec-lab pre-commit' "$hook"; then
+    echo "$hook already exists and is not ours: not overwriting" >&2; exit 1
+  fi
+  sed "s|@LAB@|$LAB|" "$LAB/scripts/pre-commit" > "$hook"; chmod +x "$hook"
+  echo "Installed $hook (skip once with: git commit --no-verify)"
+}
+
+cmd_static() {
+  local rc=0
+  cmd_secrets; cmd_sast; cmd_deps; cmd_iac
+  cmd_gate || rc=$?
+  return $rc
+}
+cmd_all() {
+  local rc=0
+  cmd_secrets; cmd_sast; cmd_deps; cmd_iac; cmd_dast
+  cmd_gate || rc=$?
+  return $rc
+}
+
+cmd_help() {
+  cat <<EOF
+Usage: ./lab COMMAND
+
+Setup
+  install        install the pinned scanners into bin/ and tools/ (checksums verified)
+  target         fetch Juice Shop source (SAST) and prebuilt release (DAST)
+
+Scans (reports go to reports/, all SARIF)
+  secrets        gitleaks
+  sast           semgrep: registry p/default plus rules/semgrep
+  deps           syft SBOM, grype and osv-scanner
+  iac            checkov and trivy config (Dockerfile, CI workflows, compose, k8s)
+  dast           start Juice Shop on 127.0.0.1, run the ZAP plan, stop it
+  static         secrets + sast + deps + iac + gate   (minutes; what CI runs)
+  all            static + dast + gate                  (about 20 minutes)
+
+Results
+  gate           fail on new findings at FAIL_ON (default high) or above
+  accept ARGS    add current findings to the baseline: --reason "..." [--owner]
+                 [--days 90] [--tool T] [--rule R] [--min-severity S]
+  truth          recall against Juice Shop's own vulnerability markers
+
+Other
+  serve          run Juice Shop on 127.0.0.1:$TARGET_PORT for manual testing (Open Suite)
+  test-rules     run the custom Semgrep rule tests
+  hooks REPO     install a pre-commit hook (gitleaks + custom rules) in REPO
+
+Environment: TARGET_SRC, TARGET_RUN, TARGET_PORT, REPORTS, BASELINE, FAIL_ON, ZAP_PORT, ZAP_MEM
+EOF
+}
+
+cmd="${1:-help}"; shift || true
+case "$cmd" in
+  install|target|secrets|sast|deps|iac|dast|static|all|gate|accept|truth|serve|hooks|help) "cmd_$cmd" "$@" ;;
+  test-rules) cmd_test_rules ;;
+  *) echo "Unknown command: $cmd" >&2; cmd_help; exit 2 ;;
+esac

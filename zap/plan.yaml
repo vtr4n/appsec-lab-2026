@@ -1,0 +1,52 @@
+# ZAP Automation Framework plan, run headless by `./lab dast`.
+# ${TARGET_URL} and ${REPORT_DIR} are filled in from the environment.
+env:
+  contexts:
+    - name: target
+      urls:
+        - ${TARGET_URL}
+      includePaths:
+        - "${TARGET_URL}.*"
+      excludePaths:
+        - ".*/socket\\.io/.*"
+  parameters:
+    failOnError: true
+    failOnWarning: false
+    progressToStdout: true
+
+jobs:
+  # Classic spider: follows links in HTML. Finds little in a single-page app.
+  - type: spider
+    parameters:
+      context: target
+      maxDuration: 2
+
+  # AJAX spider drives a headless Firefox, needed for Angular apps like Juice Shop.
+  - type: spiderAjax
+    parameters:
+      context: target
+      browserId: firefox-headless
+      maxDuration: 4
+      numberOfBrowsers: 2
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 5
+
+  # Bounded active scan so a run stays under ~15 minutes.
+  - type: activeScan
+    parameters:
+      context: target
+      maxScanDurationInMins: 10
+      maxRuleDurationInMins: 2
+
+  - type: report
+    parameters:
+      template: sarif-json
+      reportDir: ${REPORT_DIR}
+      reportFile: zap.sarif
+  - type: report
+    parameters:
+      template: traditional-html
+      reportDir: ${REPORT_DIR}
+      reportFile: zap.html
