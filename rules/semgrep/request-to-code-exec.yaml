@@ -1,0 +1,38 @@
+rules:
+  - id: lab.request-data-to-code-execution
+    message: >-
+      Request data reaches a code-execution sink ($SINK). Node's vm module is
+      not a security boundary and sandboxed evaluators have a history of
+      escapes, so this allows remote code execution or denial of service.
+      Parse the input as data (JSON.parse with a schema) instead of evaluating it.
+    severity: ERROR
+    languages: [typescript, javascript]
+    metadata:
+      cwe: "CWE-94: Improper Control of Generation of Code ('Code Injection')"
+      owasp: "A03:2021 - Injection"
+      security-severity: "9.8"
+      confidence: MEDIUM
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - pattern: $REQ.body
+          - pattern: $REQ.query
+          - pattern: $REQ.params
+          - pattern: $REQ.headers
+          - pattern: $REQ.cookies
+    pattern-sinks:
+      - patterns:
+          - pattern-either:
+              - pattern: eval($ARG)
+              - pattern: new Function(..., $ARG)
+              - pattern: Function(..., $ARG)
+              - pattern: $VM.runInContext($ARG, ...)
+              - pattern: $VM.runInNewContext($ARG, ...)
+              - pattern: $VM.runInContext($CODE, $ARG, ...)
+              - pattern: $VM.runInNewContext($CODE, $ARG, ...)
+          - focus-metavariable: $ARG
+          - metavariable-pattern:
+              metavariable: $ARG
+              patterns:
+                - pattern-not: |
+                    "..."

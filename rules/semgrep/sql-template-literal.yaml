@@ -1,0 +1,19 @@
+rules:
+  - id: lab.sql-query-template-literal
+    message: >-
+      SQL built with a template literal and passed to $DB.query(). Values
+      interpolated with ${...} are not escaped, so request data here allows
+      SQL injection. Use replacements/bind parameters instead:
+      $DB.query('... WHERE email = :email', { replacements: { email } }).
+    severity: ERROR
+    languages: [typescript, javascript]
+    metadata:
+      cwe: "CWE-89: SQL Injection"
+      owasp: "A03:2021 - Injection"
+      security-severity: "8.8"
+      confidence: HIGH
+    patterns:
+      - pattern-either:
+          - pattern: $DB.query(`...${$X}...`, ...)
+          - pattern: $DB.query("..." + $X + "...", ...)
+          - pattern: $DB.query("..." + $X, ...)

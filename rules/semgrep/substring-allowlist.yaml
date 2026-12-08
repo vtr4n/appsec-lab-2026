@@ -1,0 +1,27 @@
+rules:
+  - id: lab.url-allowlist-substring-match
+    message: >-
+      URL checked against an allowlist with a substring match ($URL.includes(...)).
+      An attacker can embed an allowed URL anywhere in their own, e.g.
+      https://evil.example/?x=https://allowed.example, and pass the check
+      (open redirect, SSRF). Parse the URL and compare origin or host exactly.
+    severity: ERROR
+    languages: [typescript, javascript]
+    metadata:
+      cwe: "CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"
+      owasp: "A01:2021 - Broken Access Control"
+      security-severity: "6.1"
+      confidence: MEDIUM
+    patterns:
+      - pattern-either:
+          - pattern-inside: |
+              for (const $ITEM of $LIST) { ... }
+          - pattern-inside: $LIST.some(($ITEM) => ...)
+          - pattern-inside: $LIST.some(function ($ITEM) { ... })
+      - metavariable-regex:
+          metavariable: $LIST
+          regex: (?i).*(allow|white|safe|trusted).*
+      - pattern-either:
+          - pattern: $URL.includes($ITEM)
+          - pattern: $URL.indexOf($ITEM) !== -1
+          - pattern: $URL.startsWith($ITEM)
