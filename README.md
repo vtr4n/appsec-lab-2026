@@ -193,6 +193,12 @@ local runs and CI scan "upstream + our patches":
 
 - `patches/juice-shop-src/*.patch`: the TypeScript source (static scans).
 - `patches/juice-shop-run/*.patch`: the prebuilt release (DAST runs this).
+- `patches/juice-shop-run/modules/<package>/`: a `package.json` and
+  `package-lock.json` that replace a whole package in the release's
+  `node_modules` (a text patch cannot). `./lab target` installs the lockfile
+  with `npm ci --ignore-scripts` (exact versions, integrity hashes checked,
+  no install scripts) and moves the package in with its dependencies nested
+  inside it, so nothing else in the release changes.
 
 The source is reset to the pinned tag before patching and each patch is
 verified with a reverse check, so a patch that does not apply stops the run.
@@ -212,6 +218,26 @@ Workflow, as done for `0001-search-sqli-bound-parameters.patch`:
 The search SQL injection fix closed three findings: two Semgrep rules
 (including the lab's own `lab.sql-query-template-literal`) and ZAP's SQL
 injection alert. Juice Shop's union payload returns 0 rows after the fix.
+
+The second fix, `0002-upgrade-sanitize-html-2`, is a dependency upgrade:
+`sanitize-html` 1.4.2 -> 2.18.2. The old version stored Juice Shop's
+feedback payload `<<script>Foo</script>iframe src="javascript:alert(...)">`
+as a live `<iframe>`; 2.18.2 stores it as escaped text, and harmless
+formatting still passes. It closed 28 dependency findings (lodash 2.4.2 and
+sanitize-html 1.4.2 in Grype and OSV) and added none. Parts of it:
+
+- the source: `package.json`, the regenerated lockfile (only the
+  sanitize-html tree changes) and Juice Shop's two tests that asserted the
+  bypass, now asserting it is neutralized;
+- the release: the package swapped in from `modules/sanitize-html/`, and its
+  `package.json` patched too, because Juice Shop refuses to start when
+  installed packages do not match it;
+- the baseline: the 28 fixed findings removed. Two test passwords in
+  `test/api/feedback.test.ts` moved up four lines, so their line-based
+  fingerprints (gitleaks redacts the secret) were re-accepted with that reason.
+
+The same packages in the official Juice Shop image stay flagged: the lab
+scans that image but does not build it.
 
 DAST note: ZAP reports some issues (missing CSP header, CORS) on a sample of
 URLs that changes between crawls, so DefectDojo closes and reopens a few of

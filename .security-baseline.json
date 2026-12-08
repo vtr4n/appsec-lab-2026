@@ -5578,23 +5578,23 @@
       "expires": "2027-03-08"
     },
     {
-      "id": "1ba42a08e57ef1ea",
+      "id": "62e187b50f908ae6",
       "tool": "gitleaks",
       "rule": "generic-api-key",
-      "location": "test/api/feedback.test.ts:117",
+      "location": "test/api/feedback.test.ts:113",
       "severity": "high",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing secrets (re-fingerprinted by line: redacted snippets were identical)",
+      "reason": "Juice Shop test fixture password (test/api/feedback.test.ts), unchanged; moved up 4 lines (117->113, 143->139) when the sanitize-html upgrade removed two imports",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
     },
     {
-      "id": "e4bf2d8176196862",
+      "id": "062f7d1842836d75",
       "tool": "gitleaks",
       "rule": "generic-api-key",
-      "location": "test/api/feedback.test.ts:143",
+      "location": "test/api/feedback.test.ts:139",
       "severity": "high",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing secrets (re-fingerprinted by line: redacted snippets were identical)",
+      "reason": "Juice Shop test fixture password (test/api/feedback.test.ts), unchanged; moved up 4 lines (117->113, 143->139) when the sanitize-html upgrade removed two imports",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -6579,17 +6579,6 @@
       "expires": "2027-03-08"
     },
     {
-      "id": "b447db71bba21a73",
-      "tool": "grype",
-      "rule": "GHSA-35jh-r3h4-6jhm-lodash",
-      "location": "package-lock.json:1 (lodash@2.4.2)",
-      "severity": "high",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
       "id": "0397447e705d24e4",
       "tool": "grype",
       "rule": "GHSA-35p6-xmwp-9g52-undici",
@@ -6662,17 +6651,6 @@
       "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1 (sanitize-html@1.4.2)",
       "severity": "medium",
       "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
-      "id": "eae5f2221378ff9d",
-      "tool": "grype",
-      "rule": "GHSA-3j7m-hmh3-9jmp-sanitize-html",
-      "location": "package-lock.json:1 (sanitize-html@1.4.2)",
-      "severity": "medium",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -6772,17 +6750,6 @@
       "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/node_modules/lodash/package.json:1 (lodash@2.4.2)",
       "severity": "medium",
       "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
-      "id": "66bd6432212dd1ef",
-      "tool": "grype",
-      "rule": "GHSA-4xc9-xhrj-v574-lodash",
-      "location": "package-lock.json:1 (lodash@2.4.2)",
-      "severity": "medium",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -7558,34 +7525,12 @@
       "expires": "2027-03-08"
     },
     {
-      "id": "bef6e1238fee38fa",
-      "tool": "grype",
-      "rule": "GHSA-cgfm-xwp7-2cvr-sanitize-html",
-      "location": "package-lock.json:1 (sanitize-html@1.4.2)",
-      "severity": "high",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
       "id": "f59b66c4f62f8f82",
       "tool": "grype",
       "rule": "GHSA-cv27-6wvh-8x7j-sanitize-html",
       "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1 (sanitize-html@1.4.2)",
       "severity": "medium",
       "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
-      "id": "5333478e5443626f",
-      "tool": "grype",
-      "rule": "GHSA-cv27-6wvh-8x7j-sanitize-html",
-      "location": "package-lock.json:1 (sanitize-html@1.4.2)",
-      "severity": "medium",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -7619,17 +7564,6 @@
       "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/node_modules/lodash/package.json:1 (lodash@2.4.2)",
       "severity": "medium",
       "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
-      "id": "c1f7ae620003eaed",
-      "tool": "grype",
-      "rule": "GHSA-fvqr-27wr-82fm-lodash",
-      "location": "package-lock.json:1 (lodash@2.4.2)",
-      "severity": "medium",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -7888,17 +7822,6 @@
       "expires": "2027-03-08"
     },
     {
-      "id": "95f1b075be29b7c3",
-      "tool": "grype",
-      "rule": "GHSA-jf85-cpcp-j695-lodash",
-      "location": "package-lock.json:1 (lodash@2.4.2)",
-      "severity": "critical",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
       "id": "79aad185753942e3",
       "tool": "grype",
       "rule": "GHSA-jqcg-44mw-7w3h-proxy-addr",
@@ -7954,17 +7877,6 @@
       "expires": "2027-03-08"
     },
     {
-      "id": "b5a15486b61a7322",
-      "tool": "grype",
-      "rule": "GHSA-jxwj-j7wr-gfrw-sanitize-html",
-      "location": "package-lock.json:1 (sanitize-html@1.4.2)",
-      "severity": "medium",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
       "id": "ca8d2f3d4fe1b64b",
       "tool": "grype",
       "rule": "GHSA-m8rv-5g2x-5cg5-undici",
@@ -8015,17 +7927,6 @@
       "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1 (sanitize-html@1.4.2)",
       "severity": "medium",
       "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
-      "id": "23840988aed3de38",
-      "tool": "grype",
-      "rule": "GHSA-mjxr-4v3x-q3m4-sanitize-html",
-      "location": "package-lock.json:1 (sanitize-html@1.4.2)",
-      "severity": "medium",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -8213,17 +8114,6 @@
       "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1 (sanitize-html@1.4.2)",
       "severity": "medium",
       "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
-      "id": "5ee34e22c6089ce9",
-      "tool": "grype",
-      "rule": "GHSA-qhxp-v273-g94h-sanitize-html",
-      "location": "package-lock.json:1 (sanitize-html@1.4.2)",
-      "severity": "medium",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -8449,34 +8339,12 @@
       "expires": "2027-03-08"
     },
     {
-      "id": "98ffb58ee9b736a3",
-      "tool": "grype",
-      "rule": "GHSA-rjqq-98f6-6j3r-sanitize-html",
-      "location": "package-lock.json:1 (sanitize-html@1.4.2)",
-      "severity": "medium",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
       "id": "47876e8f70109caa",
       "tool": "grype",
       "rule": "GHSA-rm97-x556-q36h-sanitize-html",
       "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1 (sanitize-html@1.4.2)",
       "severity": "medium",
       "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
-      "id": "7a7bafafd739682c",
-      "tool": "grype",
-      "rule": "GHSA-rm97-x556-q36h-sanitize-html",
-      "location": "package-lock.json:1 (sanitize-html@1.4.2)",
-      "severity": "medium",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -8845,17 +8713,6 @@
       "expires": "2027-03-08"
     },
     {
-      "id": "d23ba540085ac5c4",
-      "tool": "grype",
-      "rule": "GHSA-x3q4-9hxx-gx8m-sanitize-html",
-      "location": "package-lock.json:1 (sanitize-html@1.4.2)",
-      "severity": "medium",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
       "id": "1aeebaef08e75817",
       "tool": "grype",
       "rule": "GHSA-x5fp-wj9c-mxmx-qs",
@@ -8906,17 +8763,6 @@
       "location": "image/juice-shop/juice-shop/juice-shop/node_modules/sanitize-html/package.json:1 (sanitize-html@1.4.2)",
       "severity": "medium",
       "reason": "Official Juice Shop image: intentionally vulnerable npm dependencies and base image packages; libssl3t64 handled by vex/openvex.json",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
-      "id": "a79f7b1b3a5701a4",
-      "tool": "grype",
-      "rule": "GHSA-xc6g-ggrc-qq4r-sanitize-html",
-      "location": "package-lock.json:1 (sanitize-html@1.4.2)",
-      "severity": "medium",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
       "owner": "appsec",
       "accepted": "2026-12-08",
       "expires": "2027-03-08"
@@ -9032,32 +8878,10 @@
       "expires": "2027-03-08"
     },
     {
-      "id": "b8e295ba24ecd4fb",
-      "tool": "osv-scanner",
-      "rule": "CVE-2016-1000237",
-      "location": "package-lock.json (sanitize-html@1.4.2)",
-      "severity": "medium",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
       "id": "8f140a27b5afb31e",
       "tool": "osv-scanner",
       "rule": "CVE-2016-4055",
       "location": "package-lock.json (moment@2.0.0)",
-      "severity": "medium",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
-      "id": "034b176f7d07c0f9",
-      "tool": "osv-scanner",
-      "rule": "CVE-2017-16016",
-      "location": "package-lock.json (sanitize-html@1.4.2)",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
       "owner": "appsec",
@@ -9076,50 +8900,6 @@
       "expires": "2027-03-08"
     },
     {
-      "id": "d396a4f27570e2c3",
-      "tool": "osv-scanner",
-      "rule": "CVE-2018-16487",
-      "location": "package-lock.json (lodash@2.4.2)",
-      "severity": "medium",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
-      "id": "6429399517b048c4",
-      "tool": "osv-scanner",
-      "rule": "CVE-2018-3721",
-      "location": "package-lock.json (lodash@2.4.2)",
-      "severity": "medium",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
-      "id": "7e3959e07c76fc2c",
-      "tool": "osv-scanner",
-      "rule": "CVE-2019-10744",
-      "location": "package-lock.json (lodash@2.4.2)",
-      "severity": "critical",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
-      "id": "60496d810dc65964",
-      "tool": "osv-scanner",
-      "rule": "CVE-2019-25225",
-      "location": "package-lock.json (sanitize-html@1.4.2)",
-      "severity": "medium",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
       "id": "31dac3e6f9d8bbdd",
       "tool": "osv-scanner",
       "rule": "CVE-2020-15084",
@@ -9131,43 +8911,10 @@
       "expires": "2027-03-08"
     },
     {
-      "id": "21195d0704c9a915",
-      "tool": "osv-scanner",
-      "rule": "CVE-2021-23337",
-      "location": "package-lock.json (lodash@2.4.2)",
-      "severity": "high",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
       "id": "3e4430cb37e9d50e",
       "tool": "osv-scanner",
       "rule": "CVE-2021-23771",
       "location": "package-lock.json (notevil@1.3.3)",
-      "severity": "medium",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
-      "id": "41b24c1d3e92d578",
-      "tool": "osv-scanner",
-      "rule": "CVE-2021-26539",
-      "location": "package-lock.json (sanitize-html@1.4.2)",
-      "severity": "medium",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
-      "id": "15a4bf646b80b5c9",
-      "tool": "osv-scanner",
-      "rule": "CVE-2021-26540",
-      "location": "package-lock.json (sanitize-html@1.4.2)",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
       "owner": "appsec",
@@ -9263,17 +9010,6 @@
       "expires": "2027-03-08"
     },
     {
-      "id": "2a16ddc456424cc9",
-      "tool": "osv-scanner",
-      "rule": "CVE-2022-25887",
-      "location": "package-lock.json (sanitize-html@1.4.2)",
-      "severity": "high",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
       "id": "0b6b49d2b0e53768",
       "tool": "osv-scanner",
       "rule": "CVE-2023-46233",
@@ -9290,17 +9026,6 @@
       "rule": "CVE-2023-54404",
       "location": "package-lock.json (zod@4.4.3)",
       "severity": "high",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
-      "id": "86cbe6b0f02214de",
-      "tool": "osv-scanner",
-      "rule": "CVE-2024-21501",
-      "location": "package-lock.json (sanitize-html@1.4.2)",
-      "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
       "owner": "appsec",
       "accepted": "2026-12-08",
@@ -9740,28 +9465,6 @@
       "tool": "osv-scanner",
       "rule": "CVE-2026-112947",
       "location": "frontend/package-lock.json (vite@8.3.0)",
-      "severity": "medium",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
-      "id": "78a737f77255287b",
-      "tool": "osv-scanner",
-      "rule": "CVE-2026-113654",
-      "location": "package-lock.json (sanitize-html@1.4.2)",
-      "severity": "medium",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
-      "id": "a1dff51e4442b9d0",
-      "tool": "osv-scanner",
-      "rule": "CVE-2026-113661",
-      "location": "package-lock.json (sanitize-html@1.4.2)",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
       "owner": "appsec",
@@ -10763,17 +10466,6 @@
       "tool": "osv-scanner",
       "rule": "CVE-2026-59875",
       "location": "package-lock.json (tar@6.2.1)",
-      "severity": "medium",
-      "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
-      "owner": "appsec",
-      "accepted": "2026-12-08",
-      "expires": "2027-03-08"
-    },
-    {
-      "id": "01defc98a370bb20",
-      "tool": "osv-scanner",
-      "rule": "CVE-2026-63670",
-      "location": "package-lock.json (sanitize-html@1.4.2)",
       "severity": "medium",
       "reason": "Juice Shop is intentionally vulnerable; pre-existing findings at lab setup",
       "owner": "appsec",
