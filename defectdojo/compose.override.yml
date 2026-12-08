@@ -6,8 +6,15 @@
 #   every result with the gate's fingerprint (gate.py stamp). DefectDojo's
 #   default for SARIF also accepts a hash match, which ignores the column, so
 #   two secrets on one line both matched the same finding and one was closed.
+# - Every volume is mounted with ":z" (shared SELinux label). Without it Podman
+#   labels a volume for the first container that mounts it; a recreated
+#   container gets a new label and can no longer touch the old files
+#   ("Permission denied" deleting uploads; the same would hit PostgreSQL's data
+#   after an upgrade).
 services:
   nginx:
+    volumes: !override
+      - "defectdojo_media:/usr/share/nginx/html/media:z"
     image: "registry.defectdojo.com/defectdojo/defectdojo-nginx:${DEFECTDOJO_VERSION}"
     ports: !override
       - target: 8080
@@ -15,18 +22,34 @@ services:
         host_ip: 127.0.0.1
         protocol: tcp
   uwsgi:
+    volumes: !override
+      - "./docker/extra_settings:/app/docker/extra_settings:z"
+      - "defectdojo_media:/app/media:z"
     image: "registry.defectdojo.com/defectdojo/defectdojo-django:${DEFECTDOJO_VERSION}"
     environment:
       DD_DEDUPLICATION_ALGORITHM_PER_PARSER: '{"SARIF": "unique_id_from_tool"}'
   celerybeat:
+    volumes: !override
+      - "./docker/extra_settings:/app/docker/extra_settings:z"
     image: "registry.defectdojo.com/defectdojo/defectdojo-django:${DEFECTDOJO_VERSION}"
     environment:
       DD_DEDUPLICATION_ALGORITHM_PER_PARSER: '{"SARIF": "unique_id_from_tool"}'
   celeryworker:
+    volumes: !override
+      - "./docker/extra_settings:/app/docker/extra_settings:z"
+      - "defectdojo_media:/app/media:z"
     image: "registry.defectdojo.com/defectdojo/defectdojo-django:${DEFECTDOJO_VERSION}"
     environment:
       DD_DEDUPLICATION_ALGORITHM_PER_PARSER: '{"SARIF": "unique_id_from_tool"}'
   initializer:
+    volumes: !override
+      - "./docker/extra_settings:/app/docker/extra_settings:z"
     image: "registry.defectdojo.com/defectdojo/defectdojo-django:${DEFECTDOJO_VERSION}"
     environment:
       DD_ADMIN_PASSWORD: "${DD_ADMIN_PASSWORD}"
+  postgres:
+    volumes: !override
+      - "defectdojo_postgres:/var/lib/postgresql/data:z"
+  valkey:
+    volumes: !override
+      - "defectdojo_redis:/data:z"

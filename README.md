@@ -141,6 +141,10 @@ sudo zypper install podman docker-compose   # once; rootless Podman, no Docker d
   generated secrets, replacing the upstream defaults, which are public. The
   admin password is set from it, so it is never printed to the logs.
 - docker-compose talks to Podman through the user's `podman.socket`.
+- Every volume is mounted with `:z` (shared SELinux label). Without it, a
+  recreated container gets a new SELinux label and cannot touch files the old
+  one wrote: deleting a finding's attachment failed with "Permission denied",
+  and PostgreSQL's data would be unreadable after an upgrade.
 - `./lab import-ci` needs a fine-grained GitHub token for this repository only,
   with "Actions: Read", in `~/.config/appsec-lab/github-token` (mode 600):
   downloading artifacts needs authentication even for a public repository.
