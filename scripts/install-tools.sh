@@ -90,7 +90,12 @@ fi
 install_venv_tool() {
   local name="$1" version="$2"
   local venv="$TOOLS/$name-venv"
-  if [[ -x "$venv/bin/$name" ]] && "$venv/bin/python" -I -m pip show "$name" 2>/dev/null | grep -qx "Version: $version"; then
+  # Read the installed version in Python: piping "pip show" into "grep -q"
+  # made pip die of SIGPIPE, which pipefail turned into "not installed".
+  local have=""
+  [[ -x "$venv/bin/python" ]] && have=$("$venv/bin/python" -I -c \
+    "import importlib.metadata as m, sys; print(m.version(sys.argv[1]))" "$name" 2>/dev/null || true)
+  if [[ -x "$venv/bin/$name" && "$have" == "$version" ]]; then
     log "$name $version already installed"
   else
     log "Installing $name $version into $venv"
