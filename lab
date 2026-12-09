@@ -269,6 +269,8 @@ DefectDojo (local, needs Podman + docker-compose)
                  run DefectDojo on 127.0.0.1:8091 with generated secrets
   dojo remediate ID... --note "..." [--pr N] [--commit SHA] [--patch FILE]
                  record a fix on findings: note, PR/commit links, patch attached
+  dojo clear-local [--yes] [--force]
+                 empty the "Local runs" engagement (stale once the app moves on)
   import-ci [--local]
                  reimport the latest CI reports (or local reports/) into DefectDojo
 
