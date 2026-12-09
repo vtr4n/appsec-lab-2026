@@ -1,0 +1,28 @@
+# Self-test of the reusable appsec-scan workflow, on this repository's own
+# code: checks the mechanics (lab commit lookup, tool install, scan, reports)
+# before application repositories pin a new version of it.
+name: appsec-scan-selftest
+on:
+  pull_request:
+    paths:
+      - .github/workflows/appsec-scan.yml
+      - .github/workflows/appsec-scan-selftest.yml
+      - lab
+      - scripts/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    uses: ./.github/workflows/appsec-scan.yml
+    permissions:
+      contents: read
+      security-events: write
+    with:
+      baseline: no-baseline.json   # report only, nothing accepted
+      image: ghcr.io/vtr4n/juice-shop:renovate-lab@sha256:c8bcbf3341cc91fe62dbcc9a0b19d3c88cb6a5bf76390b94f2c84f95433f4610
+      image-name: selftest
+      artifact-name: appsec-scan-selftest
+      upload-sarif: false          # do not mix the lab's own code into its code scanning

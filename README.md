@@ -364,6 +364,40 @@ to 15 minutes and about an hour of CPU, so CI runs it weekly and on demand
 the report from the saved `fix-plan.json`. Production dependencies only,
 unless `FIXPLAN_DEV=1`.
 
+## Scanning in the application's own CI
+
+`.github/workflows/appsec-scan.yml` is a reusable workflow: an application
+repository calls it, pinned to a lab commit, to run the same pipeline (secrets,
+SAST, SCA, IaC, image, gate) on its own code, with the lab's pinned tools and
+rules. Tool and rule changes then reach the application as normal Renovate
+pull requests (the `uses: ...@<sha>` reference).
+
+```yaml
+jobs:
+  appsec:
+    uses: vtr4n/appsec-lab-2026/.github/workflows/appsec-scan.yml@<sha>
+    permissions:
+      contents: read
+      security-events: write
+    with:
+      image: ghcr.io/owner/app:tag@sha256:...   # optional, a registry reference
+      vex: vex/openvex.json                     # optional, in the application's repository
+```
+
+- The gate reads the application's own baseline (`baseline`, default
+  `.security-baseline.json`): exceptions live and are reviewed with the code.
+- `blocking: false` (the default) reports without failing the run, to try the
+  gate before it can block merges.
+- No `vex` input means no VEX: the lab's own document is for Juice Shop.
+- The reports, plus `scan-context.json` (repository, commit, lab commit, gate
+  result), are kept as an artifact for the DefectDojo import.
+- The job runs on its own runner: an image the caller built but did not push
+  is not available to it.
+
+`./lab image --gate` takes the same settings locally: `GATE_IMAGE` (a reference,
+`docker:<local image>` or `none`), `GATE_IMAGE_NAME` and `VEX_FILE`.
+`appsec-scan-selftest.yml` runs the workflow on this repository when it changes.
+
 ## Custom Semgrep rules
 
 `rules/semgrep/` has three rules, each with a test file (`./lab test-rules`):
