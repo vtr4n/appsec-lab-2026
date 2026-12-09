@@ -30,6 +30,7 @@ ALWAYS_HIGH = {"gitleaks"}
 # Tools whose SARIF level carries no severity information: Checkov reports every
 # failed check as "error" unless it has a (paid) Prisma Cloud API key.
 LEVEL_OVERRIDE = {"checkov": "medium"}
+GATE_FAILED = 3  # exit code for blocking findings or expired exceptions
 ROOT = None  # set from --root: the scanned source tree
 
 
@@ -305,7 +306,9 @@ def cmd_check(args):
     if not found and not list(pathlib.Path(args.report_dir).glob("*.sarif")):
         print("No SARIF reports found: run the scans first.", file=sys.stderr)
         return 2
-    return 1 if (blocking or expired) else 0
+    # 3, not 1: callers (report-only CI) must tell "the gate found blocking
+    # findings" from "something crashed", which exits 1
+    return GATE_FAILED if (blocking or expired) else 0
 
 
 def cmd_accept(args):

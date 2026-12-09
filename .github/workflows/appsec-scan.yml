@@ -108,14 +108,22 @@ jobs:
           GATE_IMAGE_NAME: ${{ inputs.image-name }}
         run: |
           [[ -f "$BASELINE" ]] || { echo "::warning::No baseline at ${{ inputs.baseline }}: every finding counts as new"; echo '{"accepted": []}' > "$RUNNER_TEMP/empty-baseline.json"; export BASELINE="$RUNNER_TEMP/empty-baseline.json"; }
+          # Exit 3 means "the gate found blocking findings"; any other failure
+          # means a scan did not run properly, and fails the run even when the
+          # gate only reports (a broken scan must not look like a report)
           set +e
           lab/lab static
           rc=$?
-          echo "gate=$([[ $rc == 0 ]] && echo pass || echo fail)" >> "$GITHUB_OUTPUT"
-          if [[ $rc != 0 && "${{ inputs.blocking }}" != "true" ]]; then
-            echo "::warning::The security gate failed (report only: blocking is false)"
-            exit 0
-          fi
+          case $rc in
+            0) echo "gate=pass" >> "$GITHUB_OUTPUT" ;;
+            3) echo "gate=fail" >> "$GITHUB_OUTPUT"
+               if [[ "${{ inputs.blocking }}" != "true" ]]; then
+                 echo "::warning::The security gate found blocking findings (report only: blocking is false)"
+                 exit 0
+               fi ;;
+            *) echo "gate=error" >> "$GITHUB_OUTPUT"
+               echo "::error::The scan itself failed (exit $rc): see the log above" ;;
+          esac
           exit $rc
 
       - name: Gate summary
