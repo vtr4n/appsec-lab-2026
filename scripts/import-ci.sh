@@ -68,7 +68,9 @@ import_dir() {
   # Stamp every finding with the gate's fingerprint, so DefectDojo matches on
   # the same identity as the gate (see gate.py stamp), into a temporary copy.
   stamped=$(mktemp -d)
-  trap 'rm -rf "$stamped"' RETURN
+  # A RETURN trap stays set after this function returns and would fire again
+  # in the caller, where $stamped no longer exists: remove it once it has run.
+  trap 'rm -rf "$stamped"; trap - RETURN' RETURN
   python3 -I "$LAB/scripts/gate.py" stamp "$dir" "$stamped" --root "$LAB/targets/juice-shop-src" | sed 's/^/  /'
   shopt -s nullglob
   for f in "$stamped"/*.sarif; do
