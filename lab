@@ -263,7 +263,7 @@ Results
                  [--days 90] [--tool T] [--rule R] [--min-severity S]
   truth          recall against Juice Shop's own vulnerability markers
   fixplan        which dependency updates would fix which vulnerabilities
-                 (osv-scanner guided remediation on copies; FIXPLAN_DEV=1 for dev deps)
+                 (osv-scanner guided remediation on copies; FIXPLAN_DEV=0: production only)
 
 DefectDojo (local, needs Podman + docker-compose)
   dojo up|down|status|logs|login|destroy
