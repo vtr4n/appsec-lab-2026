@@ -134,10 +134,23 @@ cmd_image() {
   # ./lab image          all images in images/images.txt, plus the comparison table
   # ./lab image NAME     one image
   # ./lab image --gate   only images with role "gate" (what ./lab static runs)
-  local only="${1:-}" vex_t=() vex_g=() name ref role
-  if [[ -f "$LAB/vex/openvex.json" ]]; then
-    vex_t=(--vex "$LAB/vex/openvex.json" --show-suppressed)
-    vex_g=(--vex "$LAB/vex/openvex.json")
+  # For callers (the reusable workflow), with --gate:
+  #   GATE_IMAGE=ref        scan this image instead of images/images.txt
+  #   GATE_IMAGE=docker:ref an image in the local Docker daemon (built, not pushed)
+  #   GATE_IMAGE=none       no image scan
+  #   GATE_IMAGE_NAME       its name in report and test titles (default: app)
+  #   VEX_FILE              the VEX document to apply (default: vex/openvex.json)
+  local only="${1:-}" vex_t=() vex_g=() name ref role list
+  local vex="${VEX_FILE:-$LAB/vex/openvex.json}"
+  if [[ -n "${GATE_IMAGE:-}" && "$only" == --gate ]]; then
+    [[ "$GATE_IMAGE" == none ]] && { echo "Image scan skipped (GATE_IMAGE=none)"; return; }
+    list="${GATE_IMAGE_NAME:-app} | $GATE_IMAGE | gate"
+  else
+    list=$(cat "$LAB/images/images.txt")
+  fi
+  if [[ -f "$vex" ]]; then
+    vex_t=(--vex "$vex" --show-suppressed)
+    vex_g=(--vex "$vex")
   fi
   while IFS='|' read -r name ref role; do
     # Skip comments before anything else (they may contain any character)
@@ -146,11 +159,12 @@ cmd_image() {
     if [[ "$only" == --gate ]]; then [[ "$role" == gate ]] || continue
     elif [[ -n "$only" && "$only" != "$name" ]]; then continue; fi
     step "Image: $name ($role)"
-    local out="$REPORTS/images/$name"
-    "$BIN/trivy" image --quiet --image-src remote --platform linux/amd64 --scanners vuln \
+    local out="$REPORTS/images/$name" src=remote gsrc=registry
+    if [[ "$ref" == docker:* ]]; then ref="${ref#docker:}"; src=docker; gsrc=docker; fi
+    "$BIN/trivy" image --quiet --image-src "$src" --platform linux/amd64 --scanners vuln \
       "${vex_t[@]}" --format json --output "$out.trivy.json" "$ref"
     "$BIN/trivy" convert --quiet --format sarif --output "$out.trivy.sarif" "$out.trivy.json"
-    "$BIN/grype" "registry:$ref" --platform linux/amd64 -q "${vex_g[@]}" \
+    "$BIN/grype" "$gsrc:$ref" --platform linux/amd64 -q "${vex_g[@]}" \
       -o "json=$out.grype.json" -o "sarif=$out.grype.sarif"
     python3 -I "$LAB/scripts/sarif-tag.py" "$out.trivy.sarif" "image/$name" "$ref"
     python3 -I "$LAB/scripts/sarif-tag.py" "$out.grype.sarif" "image/$name" "$ref"
@@ -158,7 +172,8 @@ cmd_image() {
       cp "$out.trivy.sarif" "$REPORTS/image-$name-trivy.sarif"
       cp "$out.grype.sarif" "$REPORTS/image-$name-grype.sarif"
     fi
-  done < "$LAB/images/images.txt"
+  done <<< "$list"
+  [[ -n "${GATE_IMAGE:-}" && "$only" == --gate ]] && return
   step "Image comparison"
   python3 -I "$LAB/scripts/image-compare.py" "$LAB/images/images.txt" "$REPORTS/images"
 }

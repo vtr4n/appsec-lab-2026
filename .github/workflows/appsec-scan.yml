@@ -1,0 +1,152 @@
+# Reusable static scan for application repositories: the same ./lab pipeline
+# (secrets, SAST, SCA, IaC, image, gate) run on the caller's own code, with
+# the lab's pinned tools and rules. Call it pinned to a commit, so tool and
+# rule changes reach the application as normal (Renovate) pull requests:
+#
+#   jobs:
+#     appsec:
+#       uses: vtr4n/appsec-lab-2026/.github/workflows/appsec-scan.yml@<sha>
+#       permissions:
+#         contents: read
+#         security-events: write
+#       with:
+#         image: ghcr.io/owner/app:tag@sha256:...   # optional
+#
+# The gate reads the caller's own baseline (exceptions live with the code).
+# With blocking: false (the default) the gate reports but does not fail the
+# run, for trying it out before it can block merges.
+name: appsec-scan
+on:
+  workflow_call:
+    inputs:
+      baseline:
+        description: Path of the gate baseline in the caller's repository
+        type: string
+        default: .security-baseline.json
+      vex:
+        description: Path of an OpenVEX document in the caller's repository (optional)
+        type: string
+        default: ""
+      fail-on:
+        description: Lowest severity that fails the gate (critical, high, medium, low)
+        type: string
+        default: high
+      blocking:
+        description: Fail the run when the gate fails (false = report only)
+        type: boolean
+        default: false
+      image:
+        description: Image to scan, as a registry reference (empty for none). This job runs on its own runner, so an image built but not pushed by the caller is not available here
+        type: string
+        default: ""
+      image-name:
+        description: Name of the image in report and test titles
+        type: string
+        default: app
+      upload-sarif:
+        description: Upload the reports to the caller's code scanning
+        type: boolean
+        default: true
+      artifact-name:
+        description: Name of the reports artifact
+        type: string
+        default: appsec-reports
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write   # upload SARIF to the caller's code scanning
+    steps:
+      # The lab's tooling at the exact commit the caller pinned: job.* refers
+      # to the workflow file that defines this job, that is, this one
+      - name: Which lab commit
+        run: |
+          echo "Lab tooling: ${{ job.workflow_repository }}@${{ job.workflow_sha }}"
+          [[ -n "${{ job.workflow_repository }}" && -n "${{ job.workflow_sha }}" ]] \
+            || { echo "::error::job.workflow_repository/sha are empty: cannot tell which lab commit to use"; exit 1; }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: lab
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: src
+          persist-credentials: false
+
+      - name: Cache pinned tools
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            lab/bin
+            lab/downloads
+            lab/tools/*/
+          key: lab-tools-static-${{ runner.os }}-${{ hashFiles('lab/tools/versions', 'lab/scripts/install-tools.sh') }}
+
+      - name: Install tools (checksums verified, ZAP skipped)
+        run: SKIP_ZAP=1 lab/lab install
+
+      - name: Scan and gate
+        id: gate
+        env:
+          TARGET_SRC: ${{ github.workspace }}/src
+          REPORTS: ${{ github.workspace }}/reports
+          BASELINE: ${{ github.workspace }}/src/${{ inputs.baseline }}
+          FAIL_ON: ${{ inputs.fail-on }}
+          # No vex input means no VEX (not the lab's own document)
+          VEX_FILE: ${{ inputs.vex != '' && format('{0}/src/{1}', github.workspace, inputs.vex) || format('{0}/no-vex.json', github.workspace) }}
+          GATE_IMAGE: ${{ inputs.image != '' && inputs.image || 'none' }}
+          GATE_IMAGE_NAME: ${{ inputs.image-name }}
+        run: |
+          [[ -f "$BASELINE" ]] || { echo "::warning::No baseline at ${{ inputs.baseline }}: every finding counts as new"; echo '{"accepted": []}' > "$RUNNER_TEMP/empty-baseline.json"; export BASELINE="$RUNNER_TEMP/empty-baseline.json"; }
+          set +e
+          lab/lab static
+          rc=$?
+          echo "gate=$([[ $rc == 0 ]] && echo pass || echo fail)" >> "$GITHUB_OUTPUT"
+          if [[ $rc != 0 && "${{ inputs.blocking }}" != "true" ]]; then
+            echo "::warning::The security gate failed (report only: blocking is false)"
+            exit 0
+          fi
+          exit $rc
+
+      - name: Gate summary
+        if: always()
+        run: |
+          [[ "${{ inputs.blocking }}" == "true" ]] || echo "> Report only: the gate does not block (blocking: false)." >> "$GITHUB_STEP_SUMMARY"
+          cat reports/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Set a code scanning category per report
+        if: always()
+        run: python3 -I lab/scripts/sarif-category.py reports
+
+      - name: Upload SARIF to code scanning
+        if: always() && inputs.upload-sarif && github.event.repository.visibility == 'public'
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          sarif_file: reports
+
+      # Which commit and run produced the reports, for the DefectDojo import
+      - name: Record the scanned commit
+        if: always()
+        run: |
+          jq -n --arg repo "$GITHUB_REPOSITORY" --arg sha "$GITHUB_SHA" --arg ref "$GITHUB_REF" \
+                --arg lab "${{ job.workflow_repository }}@${{ job.workflow_sha }}" --arg gate "${{ steps.gate.outputs.gate }}" \
+                --arg image "${{ inputs.image }}" \
+                '{repository: $repo, commit: $sha, ref: $ref, lab: $lab, gate: $gate, image: $image}' > reports/scan-context.json
+
+      - name: Keep reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: reports/
+          retention-days: 30
