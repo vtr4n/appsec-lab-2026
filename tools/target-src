@@ -9,4 +9,4 @@
 
 # renovate: datasource=git-refs depName=vtr4n/juice-shop branch=renovate-lab
 JUICE_SHOP_SRC_REPO=https://github.com/vtr4n/juice-shop.git
-JUICE_SHOP_SRC_REF=abe360b90e0e618ca618fb18200f7f916fb049f0
+JUICE_SHOP_SRC_REF=f9be7f771f4e096a41adecb8216798839feb13dc
