@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs a local DefectDojo with rootless Podman and docker-compose.
 #   ./lab dojo setup | up | down | status | logs [service] | login | destroy
+#   ./lab dojo remediate ... | clear-local ... (separate scripts)
 # The web UI listens on 127.0.0.1 only (DD_PORT, default 8091).
 set -euo pipefail
 
@@ -102,5 +103,6 @@ sub="${1:-status}"; shift || true
 case "$sub" in
   setup|up|down|status|logs|login|destroy) "cmd_$sub" "$@" ;;
   remediate) exec "$LAB/scripts/dojo-remediate.sh" "$@" ;;
-  *) echo "usage: ./lab dojo setup|up|down|status|logs [service]|login|destroy|remediate ID... --note ..." >&2; exit 2 ;;
+  clear-local) exec "$LAB/scripts/dojo-clear-local.sh" "$@" ;;
+  *) echo "usage: ./lab dojo setup|up|down|status|logs [service]|login|destroy|remediate ID... --note ...|clear-local [--yes] [--force]" >&2; exit 2 ;;
 esac

@@ -189,6 +189,13 @@ sudo zypper install podman docker-compose   # once; rootless Podman, no Docker d
 - Each report becomes one test (named after the file) in the engagements
   "CI static" and "CI DAST" of the product "OWASP Juice Shop". Reimports add
   new findings, close those no longer reported and keep the rest's history.
+- `./lab import-ci --local` goes to a third engagement, "Local runs", which
+  changes only when you import into it: once the application moves on, its
+  findings are stale (a dependency CI saw removed stays active there). The
+  CI engagements are the record; import locally for a one-off check, then
+  `./lab dojo clear-local` deletes that engagement's tests and findings. It
+  asks first, and refuses if a finding there carries a note of yours, a risk
+  acceptance or a file (`--force` overrides).
 
 Each import sends its context: commit, branch, CI run (with link) and the
 Juice Shop version, shown per row in a test's Import History. Local imports
@@ -257,8 +264,16 @@ fixes lived here as patches applied by `./lab target`
 release DAST used to run); they were removed on 2026-12-09, once the fork
 carried every fix.
 
+Now a fix is a pull request in the fork, whose CI scans it (artifact
+`appsec-reports-pr`, gate result in the job summary). To see it in
+DefectDojo before pushing, scan the checkout (`TARGET_SRC=... ./lab static`),
+`./lab import-ci --local`, and `./lab dojo clear-local` once done. After the
+merge, `./lab import-ci` closes the findings in "CI static" and
+`./lab dojo remediate` records the fix.
+
 The workflow the patches followed, as done for the first fix (the search SQL
-injection, `0001-search-sqli-bound-parameters.patch`):
+injection, `0001-search-sqli-bound-parameters.patch`), when "Local runs" was
+kept between fixes:
 
 1. Record the state: `./lab static`, `./lab import-ci --local`.
 2. Fix the code in `targets/`, check it by hand (`./lab serve`, curl).
