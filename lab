@@ -171,6 +171,13 @@ cmd_update_hashes() { "$LAB/scripts/update-hashes.sh" "$@"; }
 
 cmd_gate()  { step "Gate (fail on $FAIL_ON+ not in baseline)"; python3 -I "$LAB/scripts/gate.py" check "$REPORTS" "$BASELINE" --fail-on "$FAIL_ON" --root "$TARGET_SRC"; }
 cmd_accept() { python3 -I "$LAB/scripts/gate.py" accept "$REPORTS" "$BASELINE" --root "$TARGET_SRC" "$@"; }
+cmd_fixplan() {
+  need osv-scanner; need_src; mkdir -p "$REPORTS"
+  command -v npm >/dev/null || { echo "fixplan needs npm (it resolves versions with npm --package-lock-only)" >&2; exit 1; }
+  step "Fix plan: which dependency updates fix which vulnerabilities (10 minutes or more)"
+  python3 -I "$LAB/scripts/fix-plan.py" "$TARGET_SRC" "$REPORTS" >/dev/null
+  echo "Written to $REPORTS/fix-plan.md"
+}
 cmd_truth() { python3 -I "$LAB/scripts/ground-truth.py" "$TARGET_SRC" "$REPORTS"; }
 cmd_test_rules() { need semgrep; "$BIN/semgrep" --metrics=off --test "$LAB/rules/semgrep"; }
 
@@ -228,6 +235,8 @@ Results
   accept ARGS    add current findings to the baseline: --reason "..." [--owner]
                  [--days 90] [--tool T] [--rule R] [--min-severity S]
   truth          recall against Juice Shop's own vulnerability markers
+  fixplan        which dependency updates would fix which vulnerabilities
+                 (osv-scanner guided remediation on copies; FIXPLAN_DEV=1 for dev deps)
 
 DefectDojo (local, needs Podman + docker-compose)
   dojo up|down|status|logs|login|destroy
@@ -248,7 +257,7 @@ EOF
 
 cmd="${1:-help}"; shift || true
 case "$cmd" in
-  install|target|secrets|sast|deps|iac|dast|image|digests|static|all|gate|accept|truth|serve|hooks|help) "cmd_$cmd" "$@" ;;
+  install|target|secrets|sast|deps|iac|dast|image|digests|static|all|gate|accept|truth|fixplan|serve|hooks|help) "cmd_$cmd" "$@" ;;
   test-rules) cmd_test_rules ;;
   dojo) cmd_dojo "$@" ;;
   import-ci) cmd_import_ci "$@" ;;

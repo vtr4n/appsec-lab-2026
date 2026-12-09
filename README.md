@@ -335,6 +335,35 @@ image, and DAST runs it. Renovate groups both pins ("Juice Shop fork"), so
 one lab pull request moves the source and the image together; the image
 comes a few minutes after the source, as it is built after the merge.
 
+### Fix plan
+
+Renovate's security updates only cover direct dependencies, and most fixable
+findings are in transitive ones (`tar` through `sqlite3`, `crypto-js` through
+`pdfkit`...). `./lab fixplan` runs osv-scanner's guided remediation on the
+scanned source (root and `frontend/`) and writes `reports/fix-plan.md`:
+
+- updates within the current ranges (lockfile only: what Renovate's lockfile
+  maintenance would bring), each with the vulnerabilities it fixes;
+- upgrades of direct dependencies ranked by how many vulnerabilities, and
+  how many of the gate's findings, each one fixes: which Renovate updates
+  are worth approving first;
+- what no update fixes (needs an override, a replacement or a decision).
+
+Each upgrade is matched to the fork's Renovate Dependency Dashboard
+(`scripts/renovate_dashboard.py`): the box to tick, an open pull request, or
+"already in the fork" when the fork's current lockfile has the fix (the lab's
+pinned source can lag behind). A "Ready to approve" line lists the boxes to
+tick, e.g. `renovate/sqlite3-6.x` (14 fixes). It only reads the dashboard.
+
+It is advice, not a gate, and applies nothing: `osv-scanner fix` rewrites the
+files it is given, so it only sees copies of `package.json` and
+`package-lock.json` in an empty directory (not the project's `.npmrc`), and
+resolves with `npm install --package-lock-only --ignore-scripts`. It takes 10
+to 15 minutes and about an hour of CPU, so CI runs it weekly and on demand
+(summary on the run's page). `--reuse` on `scripts/fix-plan.py` re-renders
+the report from the saved `fix-plan.json`. Production dependencies only,
+unless `FIXPLAN_DEV=1`.
+
 ## Custom Semgrep rules
 
 `rules/semgrep/` has three rules, each with a test file (`./lab test-rules`):

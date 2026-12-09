@@ -45,6 +45,15 @@ jobs:
         if: always()
         run: cat reports/summary.md >> "$GITHUB_STEP_SUMMARY" || true
 
+      # Which dependency updates would fix which vulnerabilities: advice, not a
+      # gate. About 5 minutes, so weekly and on demand only.
+      - name: Fix plan
+        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        continue-on-error: true
+        run: |
+          ./lab fixplan
+          cat reports/fix-plan.md >> "$GITHUB_STEP_SUMMARY"
+
       # Two reports come from Trivy (config, image) and two from Grype (source,
       # image); code scanning rejects same-tool runs in one category, so each
       # report gets its own category, named after its file.
