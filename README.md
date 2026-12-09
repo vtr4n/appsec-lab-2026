@@ -186,6 +186,14 @@ sudo zypper install podman docker-compose   # once; rootless Podman, no Docker d
   CI imports show the same paths.
 - `./lab import-ci --run RUN_ID` imports one CI run, with that run's commit
   and branch; replaying the runs in order rebuilds an engagement's history.
+- `./lab autoimport on` installs a systemd user timer that runs
+  `./lab import-ci --if-new` every 30 minutes (`status` shows the next run and
+  the journal, `off` removes it). `--if-new` imports only artifacts from a run
+  newer than the one last imported (`downloads/ci/last-imported`; every CI
+  import records its run, so after a `--run` replay the latest comes back) and
+  does nothing while DefectDojo is down. The timer runs while you are logged
+  in; a lock keeps it from overlapping a manual import. Polling keeps
+  DefectDojo private: nothing on GitHub needs to reach this machine.
 - Each report becomes one test (named after the file) in the engagements
   "CI static" and "CI DAST" of the product "OWASP Juice Shop". Reimports add
   new findings, close those no longer reported and keep the rest's history.

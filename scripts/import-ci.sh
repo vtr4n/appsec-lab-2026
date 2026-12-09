@@ -7,6 +7,9 @@
 #   ./lab import-ci --run ID     the reports of one CI run (to replay history)
 #   ./lab import-ci --repo R     static scans from repository R (owner/name)
 #   ./lab import-ci --local      the local reports/ directory instead of CI
+#   ./lab import-ci --if-new     only artifacts from a run newer than the one
+#                                last imported; quiet no-op if DefectDojo is
+#                                down (what the autoimport timer runs)
 #
 # The static scans come from the application's own CI (the reusable
 # appsec-scan workflow, artifact "appsec-reports"): by default the Juice Shop
@@ -28,10 +31,36 @@ TOKEN_FILE="${GITHUB_TOKEN_FILE:-$HOME/.config/appsec-lab/github-token}"
 PRODUCT_TYPE="AppSec lab"
 PRODUCT="${DD_PRODUCT:-OWASP Juice Shop}"
 
+LOCAL="" RUN_FILTER="" STATIC_REPO="" IF_NEW=""
+while (( $# )); do
+  case "$1" in
+    --local) LOCAL=1; shift ;;
+    --if-new) IF_NEW=1; shift ;;
+    --run) RUN_FILTER="${2:?usage: ./lab import-ci --run RUN_ID}"; shift 2
+           [[ "$RUN_FILTER" =~ ^[0-9]+$ ]] || { echo "Not a run id: $RUN_FILTER" >&2; exit 2; } ;;
+    --repo) STATIC_REPO="${2:?usage: ./lab import-ci --repo owner/name}"; shift 2 ;;
+    *) echo "Unknown option $1" >&2; exit 2 ;;
+  esac
+done
+[[ -n "$IF_NEW" && ( -n "$LOCAL" || -n "$RUN_FILTER" ) ]] && { echo "--if-new goes with neither --local nor --run" >&2; exit 2; }
+
+# One import at a time: the timer skips if one is running, a manual run waits
+STATE_DIR="$LAB/downloads/ci"
+mkdir -p "$STATE_DIR"
+exec 9>"$STATE_DIR/.lock"
+if [[ -n "$IF_NEW" ]]; then
+  flock -n 9 || { echo "Another import is running: skipped"; exit 0; }
+else
+  flock 9
+fi
+
 [[ -f "$ENV" ]] || { echo "No $ENV: run ./lab dojo up first" >&2; exit 1; }
 val() { grep "^$1=" "$ENV" | cut -d= -f2-; }
 DOJO="http://127.0.0.1:$(val DD_PORT)"
-curl -fs -o /dev/null "$DOJO/login" || { echo "DefectDojo is not answering on $DOJO: ./lab dojo up" >&2; exit 1; }
+if ! curl -fs -o /dev/null "$DOJO/login"; then
+  [[ -n "$IF_NEW" ]] && { echo "DefectDojo is not running: skipped (the next run after ./lab dojo up imports)"; exit 0; }
+  echo "DefectDojo is not answering on $DOJO: ./lab dojo up" >&2; exit 1
+fi
 
 # DefectDojo API token for the admin user (credentials from the private .env)
 DD_TOKEN=$(curl -fs "$DOJO/api/v2/api-token-auth/" \
@@ -106,7 +135,7 @@ import_dir() {
   return $rc
 }
 
-if [[ "${1:-}" == --local ]]; then
+if [[ -n "$LOCAL" ]]; then
   CTX_COMMIT="$(git -C "$LAB" rev-parse HEAD 2>/dev/null || true)"
   [[ -n "$CTX_COMMIT" && -n "$(git -C "$LAB" status --porcelain 2>/dev/null)" ]] && CTX_COMMIT="$CTX_COMMIT-dirty"
   CTX_BRANCH="$(git -C "$LAB" branch --show-current 2>/dev/null || true) (local)"
@@ -119,15 +148,17 @@ fi
 [[ "$(stat -c %a "$TOKEN_FILE")" == 600 ]] || { echo "$TOKEN_FILE must be mode 600" >&2; exit 1; }
 GH=(-fsSL -H "Authorization: Bearer $(cat "$TOKEN_FILE")" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
 
-RUN_FILTER="" STATIC_REPO="$APP_REPO"
-while (( $# )); do
-  case "$1" in
-    --run) RUN_FILTER="${2:?usage: ./lab import-ci --run RUN_ID}"; shift 2
-           [[ "$RUN_FILTER" =~ ^[0-9]+$ ]] || { echo "Not a run id: $RUN_FILTER" >&2; exit 2; } ;;
-    --repo) STATIC_REPO="${2:?usage: ./lab import-ci --repo owner/name}"; shift 2 ;;
-    *) echo "Unknown option $1" >&2; exit 2 ;;
-  esac
-done
+STATIC_REPO="${STATIC_REPO:-$APP_REPO}"
+
+# The run last imported per artifact ("repo/name run" lines). Every CI import
+# records its run, so after replaying an old run with --run, --if-new brings
+# the latest back.
+LAST="$STATE_DIR/last-imported"
+last_run() { awk -v k="$1" '$1 == k { print $2 }' "$LAST" 2>/dev/null; }
+record_run() {
+  { grep -v "^$1 " "$LAST" 2>/dev/null || true; echo "$1 $2"; } > "$LAST.tmp" && mv "$LAST.tmp" "$LAST"
+}
+IMPORTED=""   # artifact names imported by this run
 
 # fetch REPO ARTIFACT_NAME ENGAGEMENT: newest unexpired artifact from a run on
 # the repository's default branch, or the artifact of run $RUN_FILTER
@@ -140,6 +171,9 @@ fetch() {
         | sort_by(.created_at) | last // empty')
   [[ -n "$art" ]] || { echo "==> No artifact '$name' in $repo $( [[ -n "$RUN_FILTER" ]] && echo "run $RUN_FILTER" || echo "on $branch"): skipped"; return 0; }
   id=$(echo "$art" | jq -r .id); run=$(echo "$art" | jq -r .workflow_run.id)
+  if [[ -n "$IF_NEW" && "$(last_run "$repo/$name")" == "$run" ]]; then
+    echo "==> $name from $repo: run $run already imported"; return 0
+  fi
   dest="$LAB/downloads/ci/$name-$run"
   if [[ ! -d "$dest" ]]; then
     mkdir -p "$dest"
@@ -152,20 +186,24 @@ fetch() {
   CTX_URI="https://github.com/$repo/commit/$CTX_COMMIT"
   echo "==> $name from $repo run $run, commit ${CTX_COMMIT:0:7} on $CTX_BRANCH ($(echo "$art" | jq -r .created_at))"
   # Static reports sit at the artifact root, DAST ones too; image comparison is not imported
-  import_dir "$dest" "$engagement"
+  import_dir "$dest" "$engagement" || return 1
+  record_run "$repo/$name" "$run"
+  IMPORTED+=" $name"
 }
 
 rc=0
-if [[ "$STATIC_REPO" == "$REPO" ]]; then
-  fetch "$REPO" appsec-static-reports "CI static" || rc=1   # the lab's own static scans
-else
-  fetch "$STATIC_REPO" appsec-reports "CI static" || rc=1   # the application's own CI
-fi
+# The lab's own static scans, or (default) the application's own CI
+STATIC_ARTIFACT=appsec-reports
+[[ "$STATIC_REPO" == "$REPO" ]] && STATIC_ARTIFACT=appsec-static-reports
+fetch "$STATIC_REPO" "$STATIC_ARTIFACT" "CI static" || rc=1
 fetch "$REPO" appsec-dast-reports "CI DAST" || rc=1
 # Say why each finding closed (fixed, removed, re-identified...), from the
 # Juice Shop fork's history between the previous scan and this one
-echo "==> Explaining closed findings"
-python3 -I "$LAB/scripts/explain-closures.py" --engagement "CI static" 2>&1 | sed 's/^/  /' \
-  || echo "  (could not explain the closures; the import itself succeeded)" >&2
+if [[ -z "$IF_NEW" || " $IMPORTED " == *" $STATIC_ARTIFACT "* ]]; then
+  echo "==> Explaining closed findings"
+  python3 -I "$LAB/scripts/explain-closures.py" --engagement "CI static" 2>&1 | sed 's/^/  /' \
+    || echo "  (could not explain the closures; the import itself succeeded)" >&2
+fi
+[[ -n "$IF_NEW" && -z "$IMPORTED" ]] && { echo "==> Nothing new"; exit $rc; }
 echo "==> Open $DOJO/product to browse the findings"
 exit $rc
