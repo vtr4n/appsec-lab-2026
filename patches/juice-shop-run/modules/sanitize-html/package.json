@@ -1,8 +1,0 @@
-{
-  "name": "sanitize-html-pin",
-  "private": true,
-  "dependencies": {
-    "sanitize-html": "2.18.2"
-  },
-  "description": "Replaces node_modules/sanitize-html (1.4.2) in the prebuilt Juice Shop release with 2.18.2; see patches/juice-shop-src/0002-upgrade-sanitize-html-2.patch. Installed by scripts/get-target.sh with npm ci --ignore-scripts."
-}

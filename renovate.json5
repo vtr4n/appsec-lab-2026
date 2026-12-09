@@ -84,20 +84,6 @@
       ],
     },
     {
-      // The target app, as source (tools/versions) and as image (images.txt):
-      // a big change (patches may stop applying, the baseline moves), so it
-      // waits for approval on the Dependency Dashboard issue.
-      matchDepNames: ["juice-shop/juice-shop", "docker.io/bkimminich/juice-shop"],
-      groupName: "Juice Shop",
-      dependencyDashboardApproval: true,
-      // Registries publish no release dates, so a minimum age would hold the
-      // image update forever; the approval above is the waiting step here.
-      minimumReleaseAge: null,
-      prBodyNotes: [
-        "**Before merging:** update `JUICE_SHOP_MD5` and `JUICE_SHOP_SHA256` in `tools/versions`, check that every patch in `patches/` still applies (`./lab target`), and review the gate: the baseline will need work.",
-      ],
-    },
-    {
       // DefectDojo runs only locally, so CI does not test it: approval first
       matchDepNames: ["DefectDojo/django-DefectDojo"],
       dependencyDashboardApproval: true,
@@ -106,28 +92,30 @@
       ],
     },
     {
-      // The Juice Shop fork: a merge there (tested by the fork's CI) should
-      // reach the scans and DefectDojo soon, so no schedule and no waiting.
-      // Commits have no release date anyway.
-      matchDepNames: ["vtr4n/juice-shop"],
+      // The Juice Shop fork, as source (tools/target-src) and as the image
+      // built from it (images/images.txt): one pull request moves both. A
+      // merge there (tested by the fork's CI) should reach the scans and
+      // DefectDojo soon, so no schedule and no waiting; commits and digests
+      // have no release date anyway.
+      matchDepNames: ["vtr4n/juice-shop", "ghcr.io/vtr4n/juice-shop"],
+      groupName: "Juice Shop fork",
       schedule: ["at any time"],
       minimumReleaseAge: null,
-      commitMessageTopic: "Juice Shop source (fork)",
       prBodyNotes: [
-        "Moves the static scans to the fork's latest `renovate-lab` commit. After merging, run `./lab import-ci`: findings fixed in the fork close in DefectDojo.",
+        "Moves the static scans to the fork's latest `renovate-lab` commit and the image scans and DAST to the image built from it. The image is built a few minutes after the fork's merge: if only the source moved, Renovate adds the image digest to this pull request on a later run. After merging, run `./lab import-ci`: findings fixed in the fork close in DefectDojo.",
       ],
     },
     {
       // Comparison base images: keep the tag (node:24, latest...), refresh the
       // digest once a month; they only feed the comparison table
       matchFileNames: ["images/images.txt"],
-      matchDepNames: ["!docker.io/bkimminich/juice-shop"],
+      matchDepNames: ["!ghcr.io/vtr4n/juice-shop"],
       matchUpdateTypes: ["major", "minor", "patch"],
       enabled: false,
     },
     {
       matchFileNames: ["images/images.txt"],
-      matchDepNames: ["!docker.io/bkimminich/juice-shop"],
+      matchDepNames: ["!ghcr.io/vtr4n/juice-shop"],
       matchUpdateTypes: ["digest"],
       groupName: "comparison image digests",
       minimumReleaseAge: null, // no release dates for digests (see above)

@@ -32,7 +32,9 @@ DD_TOKEN=$(curl -fs "$DOJO/api/v2/api-token-auth/" \
 # which commit, branch and CI run produced the report. Set by fetch() for CI
 # artifacts; for --local, the lab's own commit (it pins the target and patches).
 CTX_COMMIT="" CTX_BRANCH="" CTX_BUILD="" CTX_URI=""
-source "$LAB/tools/versions"
+# Version label for DefectDojo: the fork commit (source) and the image digest
+source "$LAB/tools/target-src"
+TARGET_VERSION="juice-shop fork ${JUICE_SHOP_SRC_REF:0:7}, image $(awk -F'|' '$3 ~ /gate/ { print $2 }' "$LAB/images/images.txt" | grep -oE 'sha256:[0-9a-f]{12}')"
 
 # reimport FILE ENGAGEMENT TEST_TITLE [SCAN_TYPE]
 # Reimport keeps one test per title: new findings are added, ones no longer
@@ -48,7 +50,7 @@ reimport() {
     --form-string "deduplication_on_engagement=true" --form-string "minimum_severity=Info" \
     --form-string "active=true" --form-string "verified=false" \
     --form-string "scan_date=$(date +%F)" \
-    --form-string "version=juice-shop $JUICE_SHOP_VERSION" \
+    --form-string "version=$TARGET_VERSION" \
     ${CTX_COMMIT:+--form-string "commit_hash=$CTX_COMMIT"} \
     ${CTX_BRANCH:+--form-string "branch_tag=$CTX_BRANCH"} \
     ${CTX_BUILD:+--form-string "build_id=$CTX_BUILD"} \
