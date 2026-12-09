@@ -1,8 +1,8 @@
 # Juice Shop source for the static scans (sourced by scripts/get-target.sh):
 # the Renovate fork of Juice Shop, pinned by commit (a commit hash verifies
 # itself). Renovate proposes the new commit whenever the fork's renovate-lab
-# branch moves. DAST still runs upstream's prebuilt release, JUICE_SHOP_VERSION
-# in tools/versions.
+# branch moves. The image built from the same fork (the "gate" image in
+# images/images.txt) is what the image scans and DAST use.
 #
 # Kept apart from tools/versions, whose hash keys the CI tool cache: a new
 # source commit should not reinstall the scanners.

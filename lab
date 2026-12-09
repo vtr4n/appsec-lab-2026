@@ -8,7 +8,10 @@ LAB="$(cd "$(dirname "$0")" && pwd)"
 BIN="$LAB/bin"
 REPORTS="${REPORTS:-$LAB/reports}"
 TARGET_SRC="${TARGET_SRC:-$LAB/targets/juice-shop-src}"
-TARGET_RUN="${TARGET_RUN:-$LAB/targets/juice-shop-run}"
+# The app for DAST and manual testing: the "gate" image of images/images.txt
+# (Juice Shop built from the fork), run with docker if present, else podman
+CONTAINER_CLI="${CONTAINER_CLI:-$(command -v docker >/dev/null && echo docker || echo podman)}"
+TARGET_CONTAINER="${TARGET_CONTAINER:-lab-juice-shop}"
 TARGET_PORT="${TARGET_PORT:-3000}"
 TARGET_URL="${TARGET_URL:-http://127.0.0.1:$TARGET_PORT}"
 ZAP_PORT="${ZAP_PORT:-8099}"   # not 8080: Open Suite and other proxies use that
@@ -16,6 +19,7 @@ ZAP_MEM="${ZAP_MEM:-2g}"       # JVM heap cap; zap.sh would otherwise take 1/4 o
 BASELINE="${BASELINE:-$LAB/.security-baseline.json}"
 FAIL_ON="${FAIL_ON:-high}"
 
+trim() { local v="$1"; v="${v#"${v%%[![:space:]]*}"}"; printf '%s' "${v%"${v##*[![:space:]]}"}"; }
 step() { printf '\n\033[1;34m### %s\033[0m\n' "$*"; }
 need() { [[ -x "$BIN/$1" ]] || { echo "Missing $1: run ./lab install" >&2; exit 1; }; }
 need_src() { [[ -d "$TARGET_SRC" ]] || { echo "No source at $TARGET_SRC: run ./lab target" >&2; exit 1; }; }
@@ -63,42 +67,61 @@ cmd_iac() {
   "$BIN/trivy" config --quiet --format sarif --output "$REPORTS/trivy-config.sarif" "$TARGET_SRC"
 }
 
-# Start the vulnerable app on 127.0.0.1 only; prints its PID
+# The image reference with role "gate" in images/images.txt
+gate_image() {
+  awk -F'|' '$3 ~ /gate/ { gsub(/ /, "", $2); print $2; exit }' "$LAB/images/images.txt"
+}
+
+# Start the vulnerable app as a container published on 127.0.0.1 only (the
+# app listens on all interfaces inside its own network namespace, so binding
+# the host side to loopback keeps it off the network)
 start_target() {
-  [[ -d "$TARGET_RUN" ]] || { echo "No app at $TARGET_RUN: run ./lab target" >&2; exit 1; }
+  local image; image=$(gate_image)
+  [[ -n "$image" ]] || { echo "No gate image in images/images.txt" >&2; exit 1; }
   if curl -fs -o /dev/null "$TARGET_URL"; then
     echo "Something already answers on $TARGET_URL: stop it first" >&2; exit 1
   fi
-  ( cd "$TARGET_RUN" && PORT="$TARGET_PORT" NODE_ENV=production \
-      exec node --require "$LAB/scripts/bind-localhost.cjs" build/app ) \
-    >"$REPORTS/juice-shop.log" 2>&1 &
-  local pid=$! i
+  "$CONTAINER_CLI" rm -f "$TARGET_CONTAINER" >/dev/null 2>&1 || true
+  "$CONTAINER_CLI" run -d --rm --name "$TARGET_CONTAINER" \
+    -p "127.0.0.1:$TARGET_PORT:3000" "$image" >/dev/null
+  local i
   for i in $(seq 1 90); do
-    curl -fs -o /dev/null "$TARGET_URL" && { echo "$pid"; return; }
-    kill -0 "$pid" 2>/dev/null || { echo "App exited: see $REPORTS/juice-shop.log" >&2; exit 1; }
+    curl -fs -o /dev/null "$TARGET_URL" && return
+    "$CONTAINER_CLI" inspect "$TARGET_CONTAINER" >/dev/null 2>&1 \
+      || { echo "The app container exited" >&2; exit 1; }
     sleep 1
   done
-  kill "$pid"; echo "App did not start within 90 s" >&2; exit 1
+  stop_target; echo "App did not start within 90 s: see $REPORTS/juice-shop.log" >&2; exit 1
+}
+
+# Keep the app's log, then remove the container
+stop_target() {
+  "$CONTAINER_CLI" logs "$TARGET_CONTAINER" >"$REPORTS/juice-shop.log" 2>&1 || true
+  "$CONTAINER_CLI" rm -f "$TARGET_CONTAINER" >/dev/null 2>&1 || true
 }
 
 cmd_serve() {
   mkdir -p "$REPORTS"
-  local pid; pid=$(start_target)
-  echo "Juice Shop is running on $TARGET_URL (PID $pid, bound to 127.0.0.1 only)."
+  start_target
+  echo "Juice Shop ($(gate_image | cut -d@ -f1)) is running on $TARGET_URL, published on 127.0.0.1 only."
   echo "Point Open Suite or a browser at it. Press Ctrl+C to stop."
-  trap 'kill $pid 2>/dev/null; echo; echo stopped' INT TERM
-  wait "$pid" || true
+  trap 'stop_target; echo; echo stopped; exit 0' INT TERM
+  # Wait in the background: bash runs a trap only after a foreground child
+  # exits, but its own "wait" is interrupted by the signal
+  "$CONTAINER_CLI" wait "$TARGET_CONTAINER" >/dev/null 2>&1 &
+  wait $! || true
+  stop_target
 }
 
 cmd_dast() {
   need zap.sh; mkdir -p "$REPORTS"
   step "DAST: ZAP automation plan against $TARGET_URL (about 15 minutes)"
-  local pid; pid=$(start_target)
-  trap 'kill $pid 2>/dev/null || true' EXIT
+  start_target
+  trap stop_target EXIT
   TARGET_URL="$TARGET_URL" REPORT_DIR="$REPORTS" "$BIN/zap.sh" "-Xmx$ZAP_MEM" -cmd \
     -dir "$LAB/tools/zap-home" -port "$ZAP_PORT" -host 127.0.0.1 \
     -autorun "$LAB/zap/plan.yaml" 2>&1 | grep -v -E '^\s*$' | tail -40
-  kill "$pid" 2>/dev/null || true; trap - EXIT
+  stop_target; trap - EXIT
   # ZAP's sarif-json template appends .json; the gate reads *.sarif
   [[ -f "$REPORTS/zap.sarif.json" ]] && mv -f "$REPORTS/zap.sarif.json" "$REPORTS/zap.sarif"
   [[ -s "$REPORTS/zap.sarif" ]] || { echo "ZAP produced no SARIF report" >&2; return 1; }
@@ -117,8 +140,9 @@ cmd_image() {
     vex_g=(--vex "$LAB/vex/openvex.json")
   fi
   while IFS='|' read -r name ref role; do
-    name=$(echo "$name" | xargs); ref=$(echo "$ref" | xargs); role=$(echo "$role" | xargs)
-    [[ -z "$name" || "$name" == \#* ]] && continue
+    # Skip comments before anything else (they may contain any character)
+    [[ "$name" =~ ^[[:space:]]*(#|$) ]] && continue
+    name=$(trim "$name"); ref=$(trim "$ref"); role=$(trim "$role")
     if [[ "$only" == --gate ]]; then [[ "$role" == gate ]] || continue
     elif [[ -n "$only" && "$only" != "$name" ]]; then continue; fi
     step "Image: $name ($role)"
@@ -128,8 +152,8 @@ cmd_image() {
     "$BIN/trivy" convert --quiet --format sarif --output "$out.trivy.sarif" "$out.trivy.json"
     "$BIN/grype" "registry:$ref" --platform linux/amd64 -q "${vex_g[@]}" \
       -o "json=$out.grype.json" -o "sarif=$out.grype.sarif"
-    python3 -I "$LAB/scripts/sarif-tag.py" "$out.trivy.sarif" "image/$name"
-    python3 -I "$LAB/scripts/sarif-tag.py" "$out.grype.sarif" "image/$name"
+    python3 -I "$LAB/scripts/sarif-tag.py" "$out.trivy.sarif" "image/$name" "$ref"
+    python3 -I "$LAB/scripts/sarif-tag.py" "$out.grype.sarif" "image/$name" "$ref"
     if [[ "$role" == gate ]]; then
       cp "$out.trivy.sarif" "$REPORTS/image-$name-trivy.sarif"
       cp "$out.grype.sarif" "$REPORTS/image-$name-grype.sarif"
@@ -180,14 +204,14 @@ Usage: ./lab COMMAND
 
 Setup
   install        install the pinned scanners into bin/ and tools/ (checksums verified)
-  target         fetch Juice Shop source (SAST) and prebuilt release (DAST)
+  target         fetch the Juice Shop source (static scans) at the pinned fork commit
 
 Scans (reports go to reports/, all SARIF)
   secrets        gitleaks
   sast           semgrep: registry p/default plus rules/semgrep
   deps           syft SBOM, grype and osv-scanner
   iac            checkov and trivy config (Dockerfile, CI workflows, compose, k8s)
-  dast           start Juice Shop on 127.0.0.1, run the ZAP plan, stop it
+  dast           start the gate image on 127.0.0.1, run the ZAP plan, stop it
   image [NAME|--gate]
                  scan the images in images/images.txt from their registries (no
                  Docker needed); writes reports/images/comparison.md, and the
@@ -218,7 +242,7 @@ Other
   test-rules     run the custom Semgrep rule tests
   hooks REPO     install a pre-commit hook (gitleaks + custom rules) in REPO
 
-Environment: TARGET_SRC, TARGET_RUN, TARGET_PORT, REPORTS, BASELINE, FAIL_ON, ZAP_PORT, ZAP_MEM
+Environment: TARGET_SRC, TARGET_PORT, CONTAINER_CLI, REPORTS, BASELINE, FAIL_ON, ZAP_PORT, ZAP_MEM
 EOF
 }
 

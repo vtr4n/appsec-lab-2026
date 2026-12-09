@@ -11,9 +11,9 @@ Nothing is installed system-wide. Tools live in `bin/` and `tools/`, pinned in
 
 ```sh
 ./lab install     # scanners (about 600 MB with ZAP)
-./lab target      # Juice Shop source + prebuilt release
+./lab target      # Juice Shop source (the fork, at the pinned commit)
 ./lab static      # secrets, SAST, SCA, IaC, then the gate (about 2 minutes)
-./lab dast        # ZAP against a local Juice Shop (about 15 minutes)
+./lab dast        # ZAP against the Juice Shop image, run with Podman or Docker (about 15 minutes)
 ./lab truth       # how many of Juice Shop's known bugs were found
 ```
 
@@ -79,8 +79,10 @@ it has a paid Prisma Cloud key).
 their registries (Trivy with `--image-src remote`, Grype with `registry:`), so
 no Docker or Podman is needed. Every image is pinned by digest. It writes
 `reports/images/comparison.md`; `./lab digests` reports which pinned tags
-have moved to a newer image since they were pinned. Only images with role `gate` (the official
-Juice Shop image) feed the gate, and `./lab static` scans just those.
+have moved to a newer image since they were pinned. Only images with role `gate` feed the
+gate, and `./lab static` scans just those. The gate image is Juice Shop **built from the
+fork** (`ghcr.io/vtr4n/juice-shop`, see [Dependency updates](#dependency-updates-renovate));
+until 2026-12-09 it was the official `bkimminich/juice-shop` image.
 
 First comparison (2026-12-08, Trivy; unique vulnerability/package pairs):
 
@@ -104,19 +106,37 @@ What it shows:
 - Most of Juice Shop's own findings are its (intentionally) vulnerable npm
   dependencies, not the base image.
 
+Building the image ourselves (2026-12-09, Grype, same database for both):
+
+| Image | Total | Critical | High | OS layer | App layer |
+|---|---|---|---|---|---|
+| official `juice-shop:v20.5.0` | 173 | 10 | 70 | 61 | 112 |
+| built from the fork | 120 | 5 | 46 | 48 | 72 |
+
+The app layer carries the fork's dependency fixes; the OS layer is lower
+because a rebuild picks up the current distroless base, while the official
+image keeps the base it was built on.
+
 ### VEX
 
-`vex/openvex.json` is an OpenVEX document that both scanners read. It marks 15
-OpenSSL CVEs in the image's `libssl3t64` package as `not_affected`
-(`vulnerable_code_not_in_execute_path`), scoped to the image digest. The
-evidence: `readelf -d` on `/nodejs/bin/node` shows it links no libssl or
-libcrypto (Node bundles OpenSSL 3.5.9), the only native module (sqlite3) does
-not link it either, and the image has no shell. Trivy and Grype both drop the
-15 findings when the file is present; the bundled copy in Node is tracked
-through Node.js security releases instead.
+`vex/openvex.json` is an OpenVEX document that both scanners read. It marks the
+OpenSSL CVEs still reported in the image's `libssl3t64` package (2 at version
+3.5.10-1~deb13u1, both "won't fix" in Debian) as `not_affected`
+(`vulnerable_code_not_in_execute_path`). The evidence, checked on the image
+built from the fork: `readelf -d` on `/nodejs/bin/node` shows it links no
+libssl or libcrypto (Node 24.23.0 bundles OpenSSL 3.5.9), the only native
+module (sqlite3) does not link it either, and the image has no shell. The
+bundled copy in Node is tracked through Node.js security releases instead.
+
+Scope: the statements name the image **repository**
+(`pkg:oci/juice-shop?repository_url=ghcr.io/vtr4n/juice-shop`), not a digest,
+so they survive rebuilds, and the **exact libssl3t64 version**, so a base
+image with another libssl brings the findings back for review. Both scanners
+honour that: a VEX naming another repository suppresses nothing (checked).
+The official image's VEX had 15 statements; the newer libssl fixed 13.
 
 A VEX statement is a claim others may rely on: write one only with evidence,
-scope it to the exact image digest, and revisit it when the image changes.
+scope it tightly, and revisit it when the image changes.
 
 ## DefectDojo (local)
 
@@ -206,17 +226,12 @@ triaged and tracked over time.
 
 ## Fixing a finding
 
-Fixes to Juice Shop live in `patches/` and are applied by `./lab target`, so
-local runs and CI scan "upstream + our patches":
-
-- `patches/juice-shop-src/*.patch`: the TypeScript source (static scans).
-- `patches/juice-shop-run/*.patch`: the prebuilt release (DAST runs this).
-- `patches/juice-shop-run/modules/<package>/`: a `package.json` and
-  `package-lock.json` that replace a whole package in the release's
-  `node_modules` (a text patch cannot). `./lab target` installs the lockfile
-  with `npm ci --ignore-scripts` (exact versions, integrity hashes checked,
-  no install scripts) and moves the package in with its dependencies nested
-  inside it, so nothing else in the release changes.
+Fixes to Juice Shop are merged in the fork, so they reach the static scans
+(source pin), the image scans and DAST (image built from the fork). Before
+the fork existed they lived here as patches, applied by `./lab target`:
+`patches/juice-shop-src/*.patch` for the source, and patches plus whole
+packages for the prebuilt release DAST used to run (removed 2026-12-09, when
+the lab switched to the image built from the fork).
 
 The source is reset to the pinned commit before patching and each patch is
 verified with a reverse check, so a patch that does not apply stops the run.
@@ -256,8 +271,9 @@ sanitize-html 1.4.2 in Grype and OSV) and added none. Parts of it:
   `test/api/feedback.test.ts` moved up four lines, so their line-based
   fingerprints (gitleaks redacts the secret) were re-accepted with that reason.
 
-The same packages in the official Juice Shop image stay flagged: the lab
-scans that image but does not build it.
+The same packages in the official Juice Shop image stayed flagged, as the
+lab scanned that image without building it, until the lab switched to the
+image built from the fork.
 
 DAST note: ZAP reports some issues (missing CSP header, CORS) on a sample of
 URLs that changes between crawls, so DefectDojo closes and reopens a few of
@@ -296,8 +312,12 @@ lab:  Renovate "Update Juice Shop source (fork)" → gate → merge
       → ./lab import-ci → the fixed findings close in DefectDojo
 ```
 
-DAST and the image scan still use upstream's prebuilt release and image, so
-a dependency fixed in the fork stays open in the `image-juice-shop-*` tests.
+The fork also builds its image (`image.yml`: on each merge on `renovate-lab`,
+`ghcr.io/vtr4n/juice-shop:renovate-lab` with a signed build provenance
+attestation). The lab pins it by digest in `images/images.txt` as the gate
+image, and DAST runs it. Renovate groups both pins ("Juice Shop fork"), so
+one lab pull request moves the source and the image together; the image
+comes a few minutes after the source, as it is built after the merge.
 
 ## Custom Semgrep rules
 
@@ -318,12 +338,13 @@ cannot see. See `reports/ground-truth.md`.
 
 ## Manual testing
 
-`./lab serve` runs Juice Shop on `127.0.0.1:3000` for Open Suite, Burp or a browser.
+`./lab serve` runs the Juice Shop image on `127.0.0.1:3000` for Open Suite, Burp or a browser
+(Podman, or Docker if installed; `CONTAINER_CLI` chooses).
 
 ## Safety
 
-- Juice Shop is started with `scripts/bind-localhost.cjs`, which forces it onto
-  127.0.0.1 so it is never reachable from the network.
+- Juice Shop runs as a container published on 127.0.0.1 only
+  (`-p 127.0.0.1:3000:3000`), so it is never reachable from the network.
 - ZAP listens on 127.0.0.1:8099 (`ZAP_PORT`), not 8080, which Open Suite uses,
   and its heap is capped at 2 GB (`ZAP_MEM`).
 - Semgrep runs with `--metrics=off`.

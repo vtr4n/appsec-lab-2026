@@ -35,12 +35,6 @@ SEMGREP_VERSION=1.188.0
 # renovate: datasource=pypi depName=checkov
 CHECKOV_VERSION=3.4.14
 
-# Target app. Juice Shop publishes only an MD5; the SHA-256 is pinned on first
-# download (trust on first use) after the MD5 matched.
-# renovate: datasource=github-releases depName=juice-shop/juice-shop
-JUICE_SHOP_VERSION=20.5.0
-JUICE_SHOP_MD5=a2601b603b820be00f226cc40fcaab28
-JUICE_SHOP_SHA256=555199de5c06cbc7eae3dbbe9d7d30ba37b2ef6c088ad77d6c4c08812322109d
 
 # DefectDojo (run locally with Podman + docker-compose; see scripts/dojo.sh).
 # The compose file's SHA-256 was pinned on first download, 2026-12-08.

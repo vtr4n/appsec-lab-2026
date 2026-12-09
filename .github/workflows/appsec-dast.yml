@@ -1,4 +1,5 @@
-# DAST: start Juice Shop on 127.0.0.1 inside the job and run the ZAP plan.
+# DAST: run the gate image (Juice Shop built from the fork) with Docker,
+# published on 127.0.0.1 inside the job, and run the ZAP plan.
 # About 10 minutes, so it runs weekly and on demand rather than on every push.
 name: appsec-dast
 on:
@@ -19,10 +20,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: 24   # must match the Juice Shop release (node24 build)
-
       - name: Cache pinned tools
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
@@ -34,9 +31,6 @@ jobs:
 
       - name: Install tools (checksums verified)
         run: ./lab install
-
-      - name: Fetch target
-        run: ./lab target
 
       - name: ZAP scan
         run: ./lab dast
