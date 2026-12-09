@@ -182,6 +182,24 @@ This adds a note (with pull request and commit links), attaches the patches
 request to References. Notes and files survive reimports; running it again
 adds nothing twice.
 
+`./lab import-ci` also explains, by itself, why the static tests' findings
+closed (`scripts/explain-closures.py`). DefectDojo records which findings
+each import closed and which lab commit it came from; the lab commit gives
+the Juice Shop fork commit that was scanned (`tools/target-src`), and git
+history between the previous scan and this one says what happened:
+
+| Closure | Detected by | Note |
+|---|---|---|
+| dependency fixed | the package left the lockfile at that version, advisory not reported again | "Fixed by upgrading handlebars 4.7.9 -> 4.7.10 … pull request #6" |
+| re-identified | same advisory reported again at the new version | "Not fixed: … reported again at the new version" |
+| file removed | the file no longer exists | "Not fixed: … was removed" |
+| code changed | the file changed | "… changed: a fix or a moved bug. Review" |
+| source unchanged | same source commit as before | "… a scanner or advisory database change. Review" |
+
+The fork commit responsible is found on the first-parent history, with its
+pull request. A closure is not a fix: these notes say which is which.
+`--dry-run` prints the notes without adding them.
+
 The gate and DefectDojo do different jobs: the gate decides whether a build
 passes, with exceptions reviewed in git; DefectDojo is where findings are
 triaged and tracked over time.

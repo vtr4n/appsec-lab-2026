@@ -36,7 +36,7 @@ H=(-H "Authorization: Token $TOKEN")
 
 pr_url=""; [[ -n "$pr" ]] && pr_url="https://github.com/$REPO/pull/$pr"
 commit_url=""; [[ -n "$commit" ]] && commit_url="https://github.com/$REPO/commit/$commit"
-text="Remediation: $note"
+text="${NOTE_PREFIX:-Remediation}: $note"
 [[ -n "$pr_url" ]] && text+=$'\n'"Pull request: $pr_url"
 [[ -n "$commit_url" ]] && text+=$'\n'"Commit: $commit_url"
 for p in "${patches[@]}"; do text+=$'\n'"Patch: $(basename "$(dirname "$p")")/$(basename "$p") (attached)"; done

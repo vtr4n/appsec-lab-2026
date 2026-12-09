@@ -123,5 +123,10 @@ fetch() {
 rc=0
 fetch appsec-static-reports "CI static" || rc=1
 fetch appsec-dast-reports   "CI DAST"   || rc=1
+# Say why each finding closed (fixed, removed, re-identified...), from the
+# Juice Shop fork's history between the previous scan and this one
+echo "==> Explaining closed findings"
+python3 -I "$LAB/scripts/explain-closures.py" --engagement "CI static" 2>&1 | sed 's/^/  /' \
+  || echo "  (could not explain the closures; the import itself succeeded)" >&2
 echo "==> Open $DOJO/product to browse the findings"
 exit $rc
