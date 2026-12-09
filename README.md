@@ -394,6 +394,21 @@ jobs:
 - The job runs on its own runner: an image the caller built but did not push
   is not available to it.
 
+The Juice Shop fork calls it on pull requests (source) and after each push to
+`renovate-lab` (source and the image just published, by digest), and
+`./lab import-ci` imports those runs into DefectDojo's "CI static" engagement:
+a fix merged in the fork reaches DefectDojo after one CI run, without waiting
+for the lab's pin. DAST still runs in the lab. "CI static" has one source at
+a time (`--repo vtr4n/appsec-lab-2026` imports the lab's own static scans
+instead): importing both would close and reopen findings on every import.
+
+The gate's fingerprints depend on file paths, which scanners write relative
+to their working directory, to the scanned tree, or absolute. Reports made in
+CI are stamped with CI's paths (`gate.py --root <workspace>/src --cwd
+<workspace>`, from the run's `scan-context.json`), so the fingerprints are
+the ones CI computed: the switch from the lab's scans to the fork's kept every
+finding's identity, and only real changes closed or opened findings.
+
 `./lab image --gate` takes the same settings locally: `GATE_IMAGE` (a reference,
 `docker:<local image>` or `none`), `GATE_IMAGE_NAME` and `VEX_FILE`.
 `appsec-scan-selftest.yml` runs the workflow on this repository when it changes.

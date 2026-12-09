@@ -104,9 +104,38 @@ def assignments(text):
     return dict(re.findall(r"^([A-Z_]+)=(\S+)", text or "", re.M))
 
 
+def is_lab_commit(sha):
+    return subprocess.run(["git", "cat-file", "-e", f"{sha}^{{commit}}"], cwd=LAB,
+                          stderr=subprocess.DEVNULL).returncode == 0
+
+
+def commit_label(sha):
+    """Where an import's commit comes from, for the notes."""
+    return f"lab commit {sha[:7]}" if is_lab_commit(sha) else f"scanned by the application's CI at {sha[:7]}"
+
+
+def scan_context(sha):
+    """The scan-context.json of an application CI run at commit SHA, from the
+    artifacts import-ci downloaded (downloads/ci/*/), or None."""
+    import glob
+    for path in glob.glob(os.path.join(LAB, "downloads", "ci", "*", "scan-context.json")):
+        try:
+            ctx = json.load(open(path))
+        except ValueError:
+            continue
+        if ctx.get("commit") == sha:
+            return ctx
+    return None
+
+
 def source_commit(lab_sha):
-    """The Juice Shop commit the static scans used at a lab commit: the fork
-    pin in tools/target-src, or (before the fork) the upstream release tag."""
+    """The Juice Shop commit the static scans used, for an import made at
+    LAB_SHA: when the application scans itself (its own CI, the reusable
+    workflow), the import's commit is the application's commit; for the lab's
+    own scans, the fork pin in tools/target-src at that lab commit, or (before
+    the fork) the upstream release tag."""
+    if not is_lab_commit(lab_sha):
+        return lab_sha
     pin = assignments(lab_file_at(lab_sha, "tools/target-src"))
     if "JUICE_SHOP_SRC_REF" in pin:
         return pin["JUICE_SHOP_SRC_REF"]
@@ -187,7 +216,7 @@ def classify(f, src, reported_again):
         new = src.versions(src.b, path, name)
         commit = src.first_commit(lambda p, c: old in src.versions(p, path, name) and old not in src.versions(c, path, name))
         if not new:
-            return ("dependency removed", f"Not fixed as such: {name} was removed from {path}.", commit)
+            return ("dependency removed", f"Fixed by removal: {name} {old} is no longer in {path}.", commit)
         now = ", ".join(sorted(v for v in new if v))
         if reported_again(f, name):
             return ("re-identified", f"Not fixed: {name} moved from {old} to {now}, and the same advisory "
@@ -209,7 +238,12 @@ def classify(f, src, reported_again):
 # --- images -----------------------------------------------------------------------
 
 def image_ref_at(lab_sha, name):
-    """The reference of image NAME in images/images.txt at a lab commit."""
+    """The reference of image NAME scanned for an import made at LAB_SHA: the
+    image recorded in the application CI run's scan-context.json, or (for the
+    lab's own scans) images/images.txt at that lab commit."""
+    if not is_lab_commit(lab_sha):
+        ctx = scan_context(lab_sha)
+        return (ctx or {}).get("image") or None
     for line in (lab_file_at(lab_sha, "images/images.txt") or "").splitlines():
         cols = [c.strip() for c in line.split("|")]
         if len(cols) >= 2 and cols[0] == name:
@@ -359,7 +393,7 @@ def main():
                                               stderr=subprocess.DEVNULL).returncode == 0 for x in (a, b)):
                 src = Source(repo, a, b)
             vex = vex_statements(lab_b)
-            scanned = f"Image {old.short()} -> {new.short()} (lab commit {lab_b[:7]})."
+            scanned = f"Image {old.short()} -> {new.short()} ({commit_label(lab_b)})."
             print(f"== {title}: {len(closed)} closed, {scanned}"
                   + (f" Built from {a[:7]} -> {b[:7]}." if src else " Source of the old image not in the fork's history."))
 
@@ -371,7 +405,7 @@ def main():
                 print(f"{title}: cannot tell which source commits were scanned: skipped")
                 continue
             src = Source(repo, a, b)
-            scanned = f"Scanned source {a[:7]} -> {b[:7]} (lab commit {lab_b[:7]})."
+            scanned = f"Scanned source {a[:7]} -> {b[:7]} ({commit_label(lab_b)})."
             print(f"== {title}: {len(closed)} closed, source {a[:7]} -> {b[:7]} ({len(src.commits)} commits)")
 
             def reported_again(f, name):
