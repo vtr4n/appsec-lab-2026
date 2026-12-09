@@ -141,12 +141,20 @@ def renovate_status(update, rel, fork):
     except Exception:
         now = None
     if now and rd.version_tuple(now) >= rd.version_tuple(update["versionTo"]):
-        return f"already in the fork ({fork['branch']} installs {now})", None
+        lock = f"https://github.com/{fork['repo']}/blob/{fork['branch']}/{rel + '/' if rel else ''}package-lock.json"
+        return f"already in the fork ([{fork['branch']}]({lock}) installs {now})", None
     entry = rd.match(update, fork["entries"])
     if not entry:
         return "no matching dashboard entry", None
     todo = entry["branch"] if entry["action"] == "approve-branch" and not entry["ticked"] and not entry["pr"] else None
-    return rd.describe(entry), todo
+    url = fork["issue"]["html_url"] if fork.get("issue") else None
+    return rd.describe(entry, fork["repo"], url), todo
+
+
+def advisory_link(i):
+    """Markdown link to an advisory's page (GitHub for GHSA, OSV otherwise)."""
+    url = f"https://github.com/advisories/{i}" if i.startswith("GHSA-") else f"https://osv.dev/vulnerability/{i}"
+    return f"[{i}]({url})"
 
 
 def ids(patch):
@@ -217,9 +225,10 @@ def main():
                 renovate = "<br>".join(cells)
             else:
                 lfm = [e for e in (fork or {}).get("entries", []) if "lock-file-maintenance" in e["branch"]]
-                renovate = rd.describe(lfm[0]) if lfm else "lockfile maintenance is not enabled"
-            md += [f"| {changes} | {len(fx)} | {sum(gate.get(i, 0) for i in fx)} | {renovate} | {' '.join(fx[:6])}"
-                   f"{' …' if len(fx) > 6 else ''} |"]
+                renovate = (rd.describe(lfm[0], fork["repo"], fork["issue"]["html_url"] if fork.get("issue") else None)
+                            if lfm else "lockfile maintenance is not enabled")
+            md += [f"| {changes} | {len(fx)} | {sum(gate.get(i, 0) for i in fx)} | {renovate} | "
+                   f"{' '.join(advisory_link(i) for i in fx[:6])}{' …' if len(fx) > 6 else ''} |"]
         md += [""]
         if fork and fork.get("issue"):
             md += [f"Ready to approve on the [Dependency Dashboard]({fork['issue']['html_url']}): "
@@ -230,7 +239,7 @@ def main():
         md += ["### Not fixed by any update", "",
                f"{len(rest)} vulnerabilities: no fixed version is reachable through an update (needs an `overrides`"
                " entry, a replacement, or a risk decision).", ""]
-        md += [f"- {i}: {pk(i)}" for i in rest] + [""]
+        md += [f"- {advisory_link(i)}: {pk(i)}" for i in rest] + [""]
         plan[name] = {"vulnerabilities": len(vulns), "in_place": inplace, "relax": relax, "not_fixed": rest}
 
     json.dump(plan, open(os.path.join(reports, "fix-plan.json"), "w"), indent=1)

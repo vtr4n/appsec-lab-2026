@@ -94,12 +94,18 @@ def match(update, entries):
     return min(fitting, key=lambda e: version_tuple(e["target"])) if fitting else None
 
 
-def describe(entry):
-    """How to act on a matched entry."""
+def describe(entry, repo=None, dashboard_url=None):
+    """How to act on a matched entry, as Markdown with links when REPO and
+    DASHBOARD_URL are given (a dashboard checkbox cannot be linked on its own,
+    so "tick" links to the dashboard)."""
+    branch = f"`{entry['branch']}`"
     if entry["pr"]:
-        return f"open: pull request #{entry['pr']}"
+        pr = f"pull request #{entry['pr']}"
+        return f"open: [{pr}](https://github.com/{repo}/pull/{entry['pr']})" if repo else f"open: {pr}"
     if entry["action"] == "approve-branch":
-        return f"waiting for approval: tick `{entry['branch']}`" + (" (ticked)" if entry["ticked"] else "")
+        tick = f"[tick {branch}]({dashboard_url})" if dashboard_url else f"tick {branch}"
+        return f"waiting for approval: {tick}" + (" (ticked)" if entry["ticked"] else "")
     if entry["action"] == "unschedule-branch":
-        return f"awaiting schedule: `{entry['branch']}` (tick to create now)"
-    return f"{entry['section'].lower()}: `{entry['branch']}`"
+        where = f"[dashboard]({dashboard_url})" if dashboard_url else "dashboard"
+        return f"awaiting schedule: {branch} (tick on the {where} to create now)"
+    return f"{entry['section'].lower()}: {branch}"
