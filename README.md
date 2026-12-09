@@ -11,7 +11,7 @@ Nothing is installed system-wide. Tools live in `bin/` and `tools/`, pinned in
 
 ```sh
 ./lab install     # scanners (about 600 MB with ZAP)
-./lab target      # Juice Shop source (the fork, at the pinned commit)
+./lab target      # the application's source (tools/app: the fork's branch head)
 ./lab static      # secrets, SAST, SCA, IaC, then the gate (about 2 minutes)
 ./lab dast        # ZAP against the Juice Shop image, run with Podman or Docker (about 15 minutes)
 ./lab truth       # how many of Juice Shop's known bugs were found
@@ -31,7 +31,7 @@ GitHub code scanning or DefectDojo.
 | SCA | Grype (from the SBOM), OSV-Scanner (from lockfiles) | known CVEs in dependencies |
 | IaC / config | Checkov, Trivy config | Dockerfile, GitHub Actions, Terraform, Kubernetes, OpenAPI |
 | DAST | ZAP Automation Framework (`zap/plan.yaml`) | the running app: spider, AJAX spider, passive and active scan |
-| Images | Trivy, Grype (from the registry, no Docker needed) | images in `images/images.txt`, with VEX from `vex/openvex.json` |
+| Images | Trivy, Grype (from the registry, no Docker needed) | images in `images/images.txt`, with the application's VEX (`vex/openvex.json` in its source) |
 | Gate | `scripts/gate.py` | all SARIF reports against `.security-baseline.json` |
 
 Grype and OSV-Scanner overlap on purpose: comparing two databases on the same
@@ -119,7 +119,12 @@ image keeps the base it was built on.
 
 ### VEX
 
-`vex/openvex.json` is an OpenVEX document that both scanners read. It marks the
+The VEX document lives with the application, in the fork (`vex/openvex.json`,
+next to its gate baseline), and both scanners read it: in the fork's CI scans,
+and in the lab's image scans (`./lab image` uses the fetched source's copy).
+It marks 23 `tar` 7.5.22 advisories as `not_affected`: tar only runs when the
+image is built (node-gyp, sqlite3's source build), and a module-load trace of
+the running application never loads it. It also marks the
 OpenSSL CVEs still reported in the image's `libssl3t64` package (2 at version
 3.5.10-1~deb13u1, both "won't fix" in Debian) as `not_affected`
 (`vulnerable_code_not_in_execute_path`). The evidence, checked on the image
@@ -204,9 +209,11 @@ adds nothing twice.
 
 `./lab import-ci` also explains, by itself, why the static tests' findings
 closed (`scripts/explain-closures.py`). DefectDojo records which findings
-each import closed and which lab commit it came from; the lab commit gives
-the Juice Shop fork commit that was scanned (`tools/target-src`), and git
-history between the previous scan and this one says what happened:
+each import closed and which commit it came from: the fork's commit for the
+fork's own CI scans (with the image from the run's `scan-context.json`), or
+for the lab's older scans the fork commit pinned in `tools/target-src` at
+that lab commit. Git history between the previous scan and this one says
+what happened:
 
 | Closure | Detected by | Note |
 |---|---|---|
@@ -242,19 +249,16 @@ triaged and tracked over time.
 
 ## Fixing a finding
 
-Fixes to Juice Shop are merged in the fork, so they reach the static scans
-(source pin), the image scans and DAST (image built from the fork). Before
-the fork existed they lived here as patches, applied by `./lab target`:
-`patches/juice-shop-src/*.patch` for the source, and patches plus whole
-packages for the prebuilt release DAST used to run (removed 2026-12-09, when
-the lab switched to the image built from the fork).
+Fixes to Juice Shop are merged in the fork: its CI scans the merge (source
+and the image it publishes) and `./lab import-ci` brings the result into
+DefectDojo, with a note on each closed finding. Before the fork existed,
+fixes lived here as patches applied by `./lab target`
+(`patches/juice-shop-src/`, and patches plus whole packages for the prebuilt
+release DAST used to run); they were removed on 2026-12-09, once the fork
+carried every fix.
 
-The source is reset to the pinned commit before patching and each patch is
-verified with a reverse check, so a patch that does not apply stops the run.
-Source fixes can also be merged in the Juice Shop fork instead (next
-section): then they need no patch here.
-
-Workflow, as done for `0001-search-sqli-bound-parameters.patch`:
+The workflow the patches followed, as done for the first fix (the search SQL
+injection, `0001-search-sqli-bound-parameters.patch`):
 
 1. Record the state: `./lab static`, `./lab import-ci --local`.
 2. Fix the code in `targets/`, check it by hand (`./lab serve`, curl).
@@ -306,7 +310,7 @@ nothing is merged automatically.
 | GitHub Actions | pinned to commit SHAs, one grouped pull request |
 | Scanners in `tools/versions` | one weekly "scanners" pull request; run `./lab update-hashes` on its branch to refresh the SHA-256s from the published checksums |
 | Comparison images in `images/images.txt` | digest refresh, monthly, tags kept |
-| Juice Shop (source and image), DefectDojo | only after approval on the Dependency Dashboard issue: patches, hashes and the baseline need work |
+| DefectDojo | only after approval on the Dependency Dashboard issue: back up the database and test the import locally |
 
 Routine updates wait 7 days after a release (`minimumReleaseAge`), so a
 hijacked or broken release is usually pulled before it reaches the lab.
@@ -318,22 +322,24 @@ repository, so Renovate cannot update them here. They are updated in a fork,
 `renovate-lab`, from v20.5.0), which has its own Renovate config and a CI
 running Juice Shop's tests: the application team's repository, in real life.
 
-The static scans use the fork's source, pinned by commit in
-[`tools/target-src`](tools/target-src), and the lab's Renovate proposes the
-new commit as soon as `renovate-lab` moves:
+The fork scans itself (see [Scanning in the application's own
+CI](#scanning-in-the-applications-own-ci)): each merge on `renovate-lab` is
+built (`image.yml`: `ghcr.io/vtr4n/juice-shop:renovate-lab`, with a signed
+build provenance attestation, rebuilt only when something in the image
+changed) and scanned, and `./lab import-ci` imports that scan:
 
 ```
-fork: Renovate pull request → fork CI (tests) → merge on renovate-lab
-lab:  Renovate "Update Juice Shop source (fork)" → gate → merge
-      → ./lab import-ci → the fixed findings close in DefectDojo
+fork: Renovate pull request → fork CI (tests, appsec scan) → merge on renovate-lab
+      → build if needed → appsec scan of the source and the published image
+lab:  ./lab import-ci → the fixed findings close in DefectDojo, explained
 ```
 
-The fork also builds its image (`image.yml`: on each merge on `renovate-lab`,
-`ghcr.io/vtr4n/juice-shop:renovate-lab` with a signed build provenance
-attestation). The lab pins it by digest in `images/images.txt` as the gate
-image, and DAST runs it. Renovate groups both pins ("Juice Shop fork"), so
-one lab pull request moves the source and the image together; the image
-comes a few minutes after the source, as it is built after the merge.
+The lab no longer pins the fork (`tools/app` names its repository, branch
+and image): `./lab target` fetches the branch's head for local tools, and
+DAST and the image comparison use the image currently published as
+`:renovate-lab`. Until 2026-12-09 the lab pinned a fork commit
+(`tools/target-src`) and Renovate moved it, which took up to an hour after
+each merge.
 
 ### Fix plan
 
@@ -351,8 +357,8 @@ scanned source (root and `frontend/`) and writes `reports/fix-plan.md`:
 
 Each upgrade is matched to the fork's Renovate Dependency Dashboard
 (`scripts/renovate_dashboard.py`): the box to tick, an open pull request, or
-"already in the fork" when the fork's current lockfile has the fix (the lab's
-pinned source can lag behind). A "Ready to approve" line lists the boxes to
+"already in the fork" when the fork's current lockfile has the fix (the fork
+may have moved since the plan's scan). A "Ready to approve" line lists the boxes to
 tick, e.g. `renovate/sqlite3-6.x` (14 fixes). It only reads the dashboard.
 
 It is advice, not a gate, and applies nothing: `osv-scanner fix` rewrites the
@@ -397,8 +403,7 @@ jobs:
 The Juice Shop fork calls it on pull requests (source) and after each push to
 `renovate-lab` (source and the image just published, by digest), and
 `./lab import-ci` imports those runs into DefectDojo's "CI static" engagement:
-a fix merged in the fork reaches DefectDojo after one CI run, without waiting
-for the lab's pin. DAST still runs in the lab. "CI static" has one source at
+a fix merged in the fork reaches DefectDojo after one CI run. DAST still runs in the lab. "CI static" has one source at
 a time (`--repo vtr4n/appsec-lab-2026` imports the lab's own static scans
 instead): importing both would close and reopen findings on every import.
 

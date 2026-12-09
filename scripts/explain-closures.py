@@ -147,9 +147,14 @@ def source_commit(lab_sha):
     return refs.get(f"refs/tags/v{version}^{{}}") or refs.get(f"refs/tags/v{version}")
 
 
+def app():
+    """tools/app: the application's repository, branch and image."""
+    return assignments(open(os.path.join(LAB, "tools", "app")).read())
+
+
 def fork_repo():
     """A blobless bare clone of the fork, fetched up to date."""
-    url = assignments(lab_file_at("HEAD", "tools/target-src")).get("JUICE_SHOP_SRC_REPO")
+    url = "https://github.com/" + app()["APP_REPO"] + ".git"
     if not os.path.isdir(FORK_CACHE):
         git("clone", "--quiet", "--bare", "--filter=blob:none", url, FORK_CACHE)
     git("fetch", "--quiet", "--filter=blob:none", url, "+refs/heads/*:refs/heads/*", cwd=FORK_CACHE)
@@ -438,7 +443,7 @@ def main():
                 cmd += ["--pr", str(pr)]
             if commit:
                 cmd += ["--commit", commit]
-            fork = re.sub(r"^https://github.com/|\.git$", "", assignments(lab_file_at("HEAD", "tools/target-src"))["JUICE_SHOP_SRC_REPO"])
+            fork = app()["APP_REPO"]
             r = subprocess.run(cmd, env={**os.environ, "GITHUB_REPO": fork, "NOTE_PREFIX": "Closure"},
                                capture_output=True, text=True)
             print(f"  noted {len(ids)} finding(s)" if r.returncode == 0 else f"  FAILED: {r.stderr.strip()}")

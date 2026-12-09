@@ -1,7 +1,8 @@
-# Weekly image report: scans every image in images/images.txt (the official
-# Juice Shop image and the candidate base images), publishes the comparison
-# table, and reports pinned digests whose tags have moved. It does not feed the
-# gate: the Juice Shop image is gated by appsec.yml (./lab static).
+# Weekly image report: scans every image in images/images.txt (the image the
+# Juice Shop fork currently publishes, and the candidate base images),
+# publishes the comparison table, and reports pinned digests whose tags have
+# moved. It does not feed the gate: the fork's own CI scans and gates each
+# image it builds.
 name: appsec-images
 on:
   schedule:
@@ -10,7 +11,7 @@ on:
   push:
     paths:
       - images/**
-      - vex/**
+      - tools/app
       - scripts/image-compare.py
       - scripts/check-digests.py
       - .github/workflows/appsec-images.yml
@@ -39,6 +40,10 @@ jobs:
 
       - name: Check pinned digests
         run: ./lab digests --summary "$GITHUB_STEP_SUMMARY"
+
+      # The application's source holds its VEX document, used for its image
+      - name: Fetch the application's source
+        run: ./lab target
 
       - name: Scan all images
         run: ./lab image

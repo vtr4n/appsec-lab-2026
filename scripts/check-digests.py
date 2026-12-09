@@ -82,6 +82,11 @@ def main():
         if not line:
             continue
         name, ref, _role = (c.strip() for c in line.split("|"))
+        if "@sha256:" not in ref:
+            # Deliberately unpinned (follows a tag, e.g. the application's
+            # branch image): nothing to compare, say so
+            rows.append(f"| {name} | `{ref.split('/', 1)[-1]}` | unpinned | - | follows the tag |")
+            continue
         reg, repo, tag, pinned = parse_ref(ref)
         try:
             now = current_digest(reg, repo, tag)
@@ -96,7 +101,7 @@ def main():
     text = "\n".join([
         "## Pinned image digests", "",
         "| Image | Tag | Pinned | Tag now | Status |", "|---|---|---|---|---|", *rows, "",
-        f"{moved} of {len(rows)} tags have moved since they were pinned." + (
+        f"{moved} of {sum(1 for r in rows if 'unpinned' not in r)} pinned tags have moved since they were pinned." + (
             " Review the new image (./lab image NAME after updating images/images.txt) before re-pinning."
             if moved else ""), ""])
     print(text)
