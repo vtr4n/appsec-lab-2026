@@ -1,22 +1,23 @@
-# Static security pipeline: the same ./lab commands as a local run.
+# The lab's own checks, now that the application scans itself (its CI calls
+# the reusable appsec-scan.yml): the custom Semgrep rules' tests on every
+# change, and the weekly fix plan (which dependency updates would fix which
+# vulnerabilities) on the application's current source. Static scans, the
+# gate and code scanning for Juice Shop run in the fork's own CI.
 name: appsec-static
 on:
   push:
   pull_request:
   schedule:
-    - cron: "17 5 * * 1"   # weekly: new CVEs show up even when the code has not changed
+    - cron: "17 5 * * 1"   # weekly: new advisories show up even when the code has not changed
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  static:
+  rules:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      security-events: write   # upload SARIF to code scanning
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -32,45 +33,50 @@ jobs:
       - name: Install tools (checksums verified, ZAP skipped)
         run: SKIP_ZAP=1 ./lab install
 
-      - name: Fetch target
-        run: ./lab target
-
       - name: Rule tests
         run: ./lab test-rules
 
-      - name: Scan and gate
-        run: ./lab static
+  # Advice, not a gate, about 15 minutes and an hour of CPU: weekly and on
+  # demand, on the head of the application's branch (tools/app)
+  fix-plan:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
-      - name: Gate summary
-        if: always()
-        run: cat reports/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Cache pinned tools
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            bin
+            downloads
+            tools/*/
+          key: lab-tools-static-${{ runner.os }}-${{ hashFiles('tools/versions', 'scripts/install-tools.sh') }}
 
-      # Which dependency updates would fix which vulnerabilities: advice, not a
-      # gate. About 5 minutes, so weekly and on demand only.
+      - name: Install tools (checksums verified, ZAP skipped)
+        run: SKIP_ZAP=1 ./lab install
+
+      - name: Fetch the application's source
+        run: ./lab target
+
+      # The plan's "gate findings" column counts Grype's findings: scan first
+      - name: Dependency scan
+        run: ./lab deps
+
       - name: Fix plan
-        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
-        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           ./lab fixplan
           cat reports/fix-plan.md >> "$GITHUB_STEP_SUMMARY"
 
-      # Two reports come from Trivy (config, image) and two from Grype (source,
-      # image); code scanning rejects same-tool runs in one category, so each
-      # report gets its own category, named after its file.
-      - name: Set a code scanning category per report
-        if: always()
-        run: python3 -I scripts/sarif-category.py reports
-
-      - name: Upload SARIF to code scanning
-        if: always() && github.event.repository.visibility == 'public'
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
-        with:
-          sarif_file: reports
-
-      - name: Keep reports
+      - name: Keep the plan
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: appsec-static-reports
-          path: reports/
+          name: fix-plan
+          path: |
+            reports/fix-plan.md
+            reports/fix-plan.json
           retention-days: 30

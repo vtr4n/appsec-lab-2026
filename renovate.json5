@@ -42,15 +42,8 @@
       ],
     },
     {
-      // tools/target-src: the Juice Shop fork, pinned by commit on a branch
-      customType: "regex",
-      managerFilePatterns: ["/^tools/target-src$/"],
-      matchStrings: [
-        "# renovate: datasource=(?<datasource>git-refs) depName=(?<depName>\\S+) branch=(?<currentValue>\\S+)\\n[A-Z_]+_REPO=(?<packageName>\\S+)\\n[A-Z_]+_REF=(?<currentDigest>[0-9a-f]{40})",
-      ],
-    },
-    {
-      // images/images.txt: "name | registry/repo:tag@sha256:... | role"
+      // images/images.txt: "name | registry/repo:tag@sha256:... | role" (the
+      // application's own image is listed unpinned and so not matched)
       customType: "regex",
       managerFilePatterns: ["/^images/images\\.txt$/"],
       matchStrings: [
@@ -92,30 +85,14 @@
       ],
     },
     {
-      // The Juice Shop fork, as source (tools/target-src) and as the image
-      // built from it (images/images.txt): one pull request moves both. A
-      // merge there (tested by the fork's CI) should reach the scans and
-      // DefectDojo soon, so no schedule and no waiting; commits and digests
-      // have no release date anyway.
-      matchDepNames: ["vtr4n/juice-shop", "ghcr.io/vtr4n/juice-shop"],
-      groupName: "Juice Shop fork",
-      schedule: ["at any time"],
-      minimumReleaseAge: null,
-      prBodyNotes: [
-        "Moves the static scans to the fork's latest `renovate-lab` commit and the image scans and DAST to the image built from it. The image is built a few minutes after the fork's merge: if only the source moved, Renovate adds the image digest to this pull request on a later run. After merging, run `./lab import-ci`: findings fixed in the fork close in DefectDojo.",
-      ],
-    },
-    {
       // Comparison base images: keep the tag (node:24, latest...), refresh the
       // digest once a month; they only feed the comparison table
       matchFileNames: ["images/images.txt"],
-      matchDepNames: ["!ghcr.io/vtr4n/juice-shop"],
       matchUpdateTypes: ["major", "minor", "patch"],
       enabled: false,
     },
     {
       matchFileNames: ["images/images.txt"],
-      matchDepNames: ["!ghcr.io/vtr4n/juice-shop"],
       matchUpdateTypes: ["digest"],
       groupName: "comparison image digests",
       minimumReleaseAge: null, // no release dates for digests (see above)

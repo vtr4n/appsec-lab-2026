@@ -1,11 +1,12 @@
 # Images scanned by ./lab image, pinned by digest (tags move; digests do not).
 # Columns: name | reference | role
 #   role "gate"    = the image we "ship": its findings go to the gate and baseline.
-#                    Ours: built from the Juice Shop fork (vtr4n/juice-shop, image.yml);
-#                    DAST runs it too. Renovate follows the renovate-lab tag's digest.
+#                    Ours: built from the Juice Shop fork (vtr4n/juice-shop, image.yml),
+#                    which scans and gates each build itself. Unpinned on purpose: DAST and
+#                    the comparison use whatever the fork currently publishes.
 #   role "compare" = a candidate base image, only reported in the comparison table
 # Digests resolved 2026-12-08 (linux/amd64 is selected at scan time).
-juice-shop        | ghcr.io/vtr4n/juice-shop:renovate-lab@sha256:c8bcbf3341cc91fe62dbcc9a0b19d3c88cb6a5bf76390b94f2c84f95433f4610 | gate
+juice-shop        | ghcr.io/vtr4n/juice-shop:renovate-lab | gate
 node-24           | docker.io/library/node:24@sha256:9a870218441ce75f25e49dff2ab2a8eefd47004b77da810b4b51986adf4cffcc | compare
 node-24-slim      | docker.io/library/node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f | compare
 node-24-alpine    | docker.io/library/node:24-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54 | compare

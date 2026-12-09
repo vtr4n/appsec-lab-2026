@@ -10,7 +10,7 @@
 #
 # The static scans come from the application's own CI (the reusable
 # appsec-scan workflow, artifact "appsec-reports"): by default the Juice Shop
-# fork named in tools/target-src. --repo vtr4n/appsec-lab-2026 imports the
+# application named in tools/app. --repo vtr4n/appsec-lab-2026 imports the
 # lab's own static scans instead (artifact "appsec-static-reports"). DAST
 # still runs in the lab. "CI static" has one source at a time: importing both
 # would close and reopen findings on every import.
@@ -44,9 +44,9 @@ DD_TOKEN=$(curl -fs "$DOJO/api/v2/api-token-auth/" \
 CTX_COMMIT="" CTX_BRANCH="" CTX_BUILD="" CTX_URI=""
 # Version label for DefectDojo: the fork commit (source) and the image digest.
 # For the application's own scans it comes from the run's scan-context.json.
-source "$LAB/tools/target-src"
-APP_REPO=$(sed -E 's#^https://github.com/##; s#\.git$##' <<< "$JUICE_SHOP_SRC_REPO")
-TARGET_VERSION="juice-shop fork ${JUICE_SHOP_SRC_REF:0:7}, image $(awk -F'|' '$3 ~ /gate/ { print $2 }' "$LAB/images/images.txt" | grep -oE 'sha256:[0-9a-f]{12}')"
+source "$LAB/tools/app"
+# For --local: the source the local scans used (./lab target: the branch's head)
+TARGET_VERSION="juice-shop fork $(git -C "$LAB/targets/juice-shop-src" rev-parse --short=7 HEAD 2>/dev/null || echo unknown), image $APP_IMAGE:$APP_BRANCH"
 
 # reimport FILE ENGAGEMENT TEST_TITLE [SCAN_TYPE]
 # Reimport keeps one test per title: new findings are added, ones no longer

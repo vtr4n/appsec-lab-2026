@@ -101,11 +101,10 @@ def direct_deps(project):
 
 
 def fork_context():
-    """The fork's repository and branch (tools/target-src), its dashboard
+    """The application's repository and branch (tools/app), its dashboard
     entries and a reader for its current package.json files; None offline."""
-    text = open(os.path.join(LAB, "tools", "target-src")).read()
-    repo = re.search(r"JUICE_SHOP_SRC_REPO=https://github.com/(\S+?)(?:\.git)?$", text, re.M).group(1)
-    branch = re.search(r"# renovate: .* branch=(\S+)", text).group(1)
+    conf = dict(re.findall(r"^([A-Z_]+)=(\S+)", open(os.path.join(LAB, "tools", "app")).read(), re.M))
+    repo, branch = conf["APP_REPO"], conf["APP_BRANCH"]
     token = os.environ.get("GITHUB_TOKEN")
     token_file = os.environ.get("GITHUB_TOKEN_FILE", os.path.expanduser("~/.config/appsec-lab/github-token"))
     if not token and os.path.exists(token_file):

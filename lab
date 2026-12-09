@@ -90,7 +90,9 @@ start_target() {
     echo "Something already answers on $TARGET_URL: stop it first" >&2; exit 1
   fi
   "$CONTAINER_CLI" rm -f "$TARGET_CONTAINER" >/dev/null 2>&1 || true
-  "$CONTAINER_CLI" run -d --rm --name "$TARGET_CONTAINER" \
+  # --pull always: the gate image may be a tag (the application's branch
+  # image), and a cached copy would be an old build
+  "$CONTAINER_CLI" run -d --rm --pull always --name "$TARGET_CONTAINER" \
     -p "127.0.0.1:$TARGET_PORT:3000" "$image" >/dev/null
   local i
   for i in $(seq 1 90); do
@@ -147,9 +149,10 @@ cmd_image() {
   #   GATE_IMAGE=docker:ref an image in the local Docker daemon (built, not pushed)
   #   GATE_IMAGE=none       no image scan
   #   GATE_IMAGE_NAME       its name in report and test titles (default: app)
-  #   VEX_FILE              the VEX document to apply (default: vex/openvex.json)
+  #   VEX_FILE              the VEX document to apply (default: the application's
+  #                         own, vex/openvex.json in its source: ./lab target)
   local only="${1:-}" vex_t=() vex_g=() name ref role list
-  local vex="${VEX_FILE:-$LAB/vex/openvex.json}"
+  local vex="${VEX_FILE:-$TARGET_SRC/vex/openvex.json}"
   if [[ -n "${GATE_IMAGE:-}" && "$only" == --gate ]]; then
     [[ "$GATE_IMAGE" == none ]] && { echo "Image scan skipped (GATE_IMAGE=none)"; return; }
     list="${GATE_IMAGE_NAME:-app} | $GATE_IMAGE | gate"
@@ -234,7 +237,7 @@ Usage: ./lab COMMAND
 
 Setup
   install        install the pinned scanners into bin/ and tools/ (checksums verified)
-  target         fetch the Juice Shop source (static scans) at the pinned fork commit
+  target         fetch the application's source (tools/app: its branch's head) for local tools
 
 Scans (reports go to reports/, all SARIF)
   secrets        gitleaks

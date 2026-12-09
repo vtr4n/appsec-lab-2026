@@ -1,0 +1,9 @@
+# The application the lab serves (sourced by scripts/get-target.sh,
+# import-ci.sh, fix-plan.py, explain-closures.py): its repository, the branch
+# its own CI scans and publishes from, and the image it publishes. The
+# application scans itself (the reusable appsec-scan workflow); the lab no
+# longer pins a commit of it: local tools use the branch's head, DAST the
+# image currently published from it.
+APP_REPO=vtr4n/juice-shop
+APP_BRANCH=renovate-lab
+APP_IMAGE=ghcr.io/vtr4n/juice-shop
