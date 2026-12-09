@@ -357,7 +357,17 @@ findings are in transitive ones (`tar` through `sqlite3`, `crypto-js` through
 scanned source (root and `frontend/`) and writes `reports/fix-plan.md`:
 
 - updates within the current ranges (lockfile only: what Renovate's lockfile
-  maintenance would bring), each with the vulnerabilities it fixes;
+  maintenance would bring), each with the vulnerabilities it fixes. Downgrades
+  osv-scanner proposes here are listed apart and not counted: it counts what
+  the older version avoids, not what it reintroduces (tar 7.5.22 → 7.5.21);
+- a targeted lockfile update: one `npm update <packages> --package-lock-only`
+  command that brings the fixes above plus those only a full re-resolve of
+  the lockfile reaches (a parent's newer in-range release that requires a
+  fixed child), without updating everything else. The packages are those on
+  a path to a vulnerable copy that a full re-resolve changes; the command is
+  run on a copy and its result scanned, so the report gives what it really
+  fixes, how many lockfile entries it changes against a full re-resolve, any
+  advisory it would introduce, and any `package.json` range npm raises;
 - upgrades of direct dependencies ranked by how many vulnerabilities, and
   how many of the gate's findings, each one fixes: which Renovate updates
   are worth approving first;
@@ -372,11 +382,14 @@ tick, e.g. `renovate/sqlite3-6.x` (14 fixes). It only reads the dashboard.
 It is advice, not a gate, and applies nothing: `osv-scanner fix` rewrites the
 files it is given, so it only sees copies of `package.json` and
 `package-lock.json` in an empty directory (not the project's `.npmrc`), and
-resolves with `npm install --package-lock-only --ignore-scripts`. It takes 10
-to 15 minutes and about an hour of CPU, so CI runs it weekly and on demand
-(summary on the run's page). `--reuse` on `scripts/fix-plan.py` re-renders
-the report from the saved `fix-plan.json`. Production dependencies only,
-unless `FIXPLAN_DEV=1`.
+resolves with `npm install --package-lock-only --ignore-scripts`. The steps
+run in parallel; the osv-scanner "relax" runs take the most time (about 3
+minutes for the root on a GitHub runner, 2 for `frontend/`), and the whole
+plan takes about an hour of CPU, so CI runs it weekly and on demand (summary
+on the run's page). `--reuse` on `scripts/fix-plan.py` re-renders the report
+from the saved `fix-plan.json`. Development dependencies are included and
+labelled "dev" (cross-spawn, a dev-only critical, was invisible otherwise);
+`FIXPLAN_DEV=0` limits the plan to production dependencies.
 
 ## Scanning in the application's own CI
 
