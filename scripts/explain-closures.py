@@ -16,7 +16,21 @@ the previous scan's commit A and this scan's commit B, git says what happened:
   unknown             none of the above (review)
 
 The fork commit that caused it is found on the first-parent history A..B,
-and its pull request from the merge commit's subject. Notes are added with
+and its pull request from the merge commit's subject.
+
+Image tests (image-<name>-grype/-trivy) are explained from the two images
+instead: the gate image at each lab commit (images/images.txt), their
+packages (a Syft SBOM per image, cached by digest) and the source commit each
+was built from (the org.opencontainers.image.revision label):
+
+  relocated           same rule and package@version created by the same
+                      import (the finding only moved, e.g. a renamed image)
+  re-identified       same rule and package, at another version
+  not affected (VEX)  the package version is still there and vex/openvex.json
+                      covers the vulnerability
+  fixed by upgrade    the version left the image; npm packages are traced to
+                      the fork's pull request, OS packages to the base image
+  package removed     the package is no longer in the image Notes are added with
 scripts/dojo-remediate.sh, which skips notes that are already there.
 
   explain-closures.py [--engagement "CI static"] [--import-id ID]... [--dry-run]
@@ -39,7 +53,9 @@ from gate import package_of  # noqa: E402
 FORK_CACHE = os.path.join(LAB, "downloads", "juice-shop-fork.git")
 UPSTREAM = "https://github.com/juice-shop/juice-shop.git"
 # Tests that do not scan the source (images, DAST): the fork pin says nothing
-SKIP_TEST = re.compile(r"^(image-|zap)")
+SKIP_TEST = re.compile(r"^zap")
+IMAGE_TEST = re.compile(r"^image-(.+)-(grype|trivy)$")
+SBOM_CACHE = os.path.join(LAB, "downloads", "sbom")
 
 
 # --- DefectDojo -------------------------------------------------------------
@@ -190,6 +206,102 @@ def classify(f, src, reported_again):
     return ("unknown", "Closed, reason not found in the source history. Review.", None)
 
 
+# --- images -----------------------------------------------------------------------
+
+def image_ref_at(lab_sha, name):
+    """The reference of image NAME in images/images.txt at a lab commit."""
+    for line in (lab_file_at(lab_sha, "images/images.txt") or "").splitlines():
+        cols = [c.strip() for c in line.split("|")]
+        if len(cols) >= 2 and cols[0] == name:
+            return cols[1]
+    return None
+
+
+class Image:
+    """An image's packages (name -> versions) and labels, from a Syft SBOM."""
+
+    def __init__(self, ref):
+        self.ref = ref
+        self.digest = ref.split("@")[-1]
+        os.makedirs(SBOM_CACHE, exist_ok=True)
+        path = os.path.join(SBOM_CACHE, self.digest + ".json")
+        if not os.path.exists(path):
+            r = subprocess.run([os.path.join(LAB, "bin", "syft"), f"registry:{ref}", "--platform", "linux/amd64",
+                                "-q", "-o", "json"], capture_output=True, text=True)
+            if r.returncode:
+                raise RuntimeError(f"syft {ref}: {r.stderr.strip()[:200]}")
+            with open(path + ".tmp", "w") as out:
+                out.write(r.stdout)
+            os.replace(path + ".tmp", path)
+        doc = json.load(open(path))
+        self.packages, self.types = {}, {}
+        for a in doc.get("artifacts", []):
+            self.packages.setdefault(a["name"], set()).add(a.get("version"))
+            self.types[a["name"]] = a.get("type")
+        self.labels = (doc.get("source", {}).get("metadata", {}) or {}).get("labels") or {}
+        self.revision = self.labels.get("org.opencontainers.image.revision")
+
+    def short(self):
+        return f"{self.ref.split('@')[0]}@{self.digest[7:19]}"
+
+
+def vex_statements(lab_sha):
+    """{CVE: (package purl, impact statement)} from vex/openvex.json at a lab commit."""
+    try:
+        doc = json.loads(lab_file_at(lab_sha, "vex/openvex.json") or "{}")
+    except ValueError:
+        return {}
+    out = {}
+    for st in doc.get("statements", []):
+        if st.get("status") != "not_affected":
+            continue
+        for prod in st.get("products", []):
+            for sub in prod.get("subcomponents", []) or [{}]:
+                out.setdefault(st["vulnerability"]["name"], []).append(sub.get("@id", ""))
+    return out
+
+
+def classify_image(f, old, new, src, created, vex):
+    """(kind, note, fork commit or None) for one closed image finding."""
+    rule = f.get("vuln_id_from_tool") or f.get("title")
+    name, version = split_pkg(package_of(f.get("description") or ""))
+    if not name:
+        return ("unknown", "Closed, no package found in the finding. Review.", None)
+
+    same = [n for n in created if (n.get("vuln_id_from_tool") or n.get("title")) == rule]
+    for n in same:
+        n_name, n_version = split_pkg(package_of(n.get("description") or ""))
+        if n_name == name and n_version == version:
+            return ("relocated", f"Not fixed: the same finding ({name} {version}) was reported again under another "
+                    "location in this import (the finding's location changed, e.g. a renamed image).", None)
+    for n in same:
+        n_name, n_version = split_pkg(package_of(n.get("description") or ""))
+        if n_name == name:
+            return ("re-identified", f"Not fixed: {name} moved from {version} to {n_version}, and the same "
+                    "vulnerability is reported again at the new version (findings are identified by "
+                    "package@version).", None)
+
+    now = new.packages.get(name)
+    if now and version in now:
+        cve = re.search(r"(CVE-\d{4}-\d+|GHSA-[0-9a-z-]{14})", rule or "")
+        if cve and any(name in purl for purl in vex.get(cve.group(1), [])):
+            return ("not affected (VEX)", f"Not affected: {name} {version} is still in the image, and "
+                    f"vex/openvex.json marks {cve.group(1)} not_affected for it (see the statement's evidence).", None)
+        return ("image unchanged", f"{name} {version} is still in the image: closed by a scanner or advisory "
+                "database change. Review before trusting it.", None)
+
+    commit, kind_os = None, (old.types.get(name) or new.types.get(name)) in ("deb", "apk", "rpm")
+    if src and not kind_os:
+        lock = "package-lock.json"
+        commit = src.first_commit(lambda p, c: version in src.versions(p, lock, name)
+                                  and version not in src.versions(c, lock, name))
+    cause = "the image's base (OS package)" if kind_os else "the application's dependencies"
+    if not now:
+        return ("package removed", f"Fixed by removal: {name} {version} is no longer in the image ({cause}).", commit)
+    return ("fixed by upgrade", f"Fixed by upgrading {name} {version} -> {', '.join(sorted(v for v in now if v))} "
+            f"in the image ({cause}).", commit)
+
+
 # --- main -------------------------------------------------------------------------
 
 def main():
@@ -223,37 +335,62 @@ def main():
         if not closed:
             continue
         if SKIP_TEST.match(title):
-            print(f"{title}: {len(closed)} closed, not a source scan: skipped")
+            print(f"{title}: {len(closed)} closed, DAST: skipped")
             continue
         history = dd.get("test_imports/", test=imp["test"], o="-created", limit=50)["results"]
         earlier = [h for h in history if h["created"] < imp["created"]][:1]
         if not earlier or not imp.get("commit_hash") or not earlier[0].get("commit_hash"):
             print(f"{title}: {len(closed)} closed, no earlier import with a commit to compare: skipped")
             continue
-        a, b = source_commit(earlier[0]["commit_hash"].removesuffix("-dirty")), source_commit(imp["commit_hash"].removesuffix("-dirty"))
-        if not a or not b:
-            print(f"{title}: cannot tell which source commits were scanned: skipped")
-            continue
-        src = Source(repo, a, b)
-        print(f"== {title}: {len(closed)} closed, source {a[:7]} -> {b[:7]} ({len(src.commits)} commits)")
-
+        lab_a, lab_b = earlier[0]["commit_hash"].removesuffix("-dirty"), imp["commit_hash"].removesuffix("-dirty")
         # Findings this import created, to recognise an advisory reported again
         created = [dd.get(f"findings/{a_['finding']}/") for a_ in imp["test_import_finding_action_set"] if a_["action"] == "N"]
 
-        def reported_again(f, name):
-            rule = f.get("vuln_id_from_tool") or f.get("title")
-            return any((n.get("vuln_id_from_tool") or n.get("title")) == rule
-                       and split_pkg(package_of(n.get("description") or ""))[0] == name for n in created)
+        image_test = IMAGE_TEST.match(title)
+        if image_test:
+            refs = [image_ref_at(lab_a, image_test.group(1)), image_ref_at(lab_b, image_test.group(1))]
+            if not all(refs):
+                print(f"{title}: cannot tell which images were scanned: skipped")
+                continue
+            old, new = Image(refs[0]), Image(refs[1])
+            a, b = old.revision, new.revision
+            src = None
+            if a and b and all(subprocess.run(["git", "cat-file", "-e", f"{x}^{{commit}}"], cwd=repo,
+                                              stderr=subprocess.DEVNULL).returncode == 0 for x in (a, b)):
+                src = Source(repo, a, b)
+            vex = vex_statements(lab_b)
+            scanned = f"Image {old.short()} -> {new.short()} (lab commit {lab_b[:7]})."
+            print(f"== {title}: {len(closed)} closed, {scanned}"
+                  + (f" Built from {a[:7]} -> {b[:7]}." if src else " Source of the old image not in the fork's history."))
+
+            def explain(f):
+                return classify_image(f, old, new, src, created, vex)
+        else:
+            a, b = source_commit(lab_a), source_commit(lab_b)
+            if not a or not b:
+                print(f"{title}: cannot tell which source commits were scanned: skipped")
+                continue
+            src = Source(repo, a, b)
+            scanned = f"Scanned source {a[:7]} -> {b[:7]} (lab commit {lab_b[:7]})."
+            print(f"== {title}: {len(closed)} closed, source {a[:7]} -> {b[:7]} ({len(src.commits)} commits)")
+
+            def reported_again(f, name):
+                rule = f.get("vuln_id_from_tool") or f.get("title")
+                return any((n.get("vuln_id_from_tool") or n.get("title")) == rule
+                           and split_pkg(package_of(n.get("description") or ""))[0] == name for n in created)
+
+            def explain(f):
+                return classify(f, src, reported_again)
 
         groups = {}
         for fid in closed:
             f = dd.get(f"findings/{fid}/")
-            kind, note, commit = classify(f, src, reported_again)
+            kind, note, commit = explain(f)
             pr, pr_title = src.describe(commit) if commit else (None, "")
             if commit:
                 note += f" Change: {'pull request #%d' % pr if pr else 'commit ' + commit[:7]}" \
                         f" in the Juice Shop fork ({pr_title})."
-            note += f" Scanned source {a[:7]} -> {b[:7]} (lab commit {imp['commit_hash'][:7]})."
+            note += " " + scanned
             groups.setdefault((note, pr, commit), []).append(fid)
             print(f"  #{fid} {kind}: {f['title'][:70]}")
 

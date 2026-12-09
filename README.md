@@ -217,8 +217,24 @@ history between the previous scan and this one says what happened:
 | source unchanged | same source commit as before | "… a scanner or advisory database change. Review" |
 
 The fork commit responsible is found on the first-parent history, with its
-pull request. A closure is not a fix: these notes say which is which.
-`--dry-run` prints the notes without adding them.
+pull request. The image tests are explained from the two images instead: the
+gate image at each lab commit, their packages (a Syft SBOM per image, cached
+in `downloads/sbom/`) and the commit each was built from (the
+`org.opencontainers.image.revision` label):
+
+| Closure (images) | Detected by |
+|---|---|
+| relocated | same rule and package@version created by the same import (the finding moved, e.g. a renamed image) |
+| re-identified | same rule and package at another version |
+| not affected (VEX) | the package version is still there and `vex/openvex.json` covers it |
+| fixed by upgrade / package removed | the version (or package) left the image; npm packages traced to the fork pull request, OS packages to the base image |
+
+When the gate image moved from the official image to ours, its 131 closures
+were 80 fixes and 3 removals (each with the fork pull request), 42 relocated
+Trivy OS findings, 4 VEX decisions and 2 re-identified.
+
+A closure is not a fix: these notes say which is which. `--dry-run` prints
+the notes without adding them.
 
 The gate and DefectDojo do different jobs: the gate decides whether a build
 passes, with exceptions reviewed in git; DefectDojo is where findings are
