@@ -1,27 +1,36 @@
 #!/usr/bin/env bash
 # Fetches the OWASP Juice Shop target:
-#  - targets/juice-shop-src : git source at the pinned tag (for SAST, secrets, SCA, IaC)
-#  - targets/juice-shop-run : prebuilt Node 24 release (for DAST)
+#  - targets/juice-shop-src : git source at the pinned commit of the Renovate
+#                             fork, JUICE_SHOP_SRC_REF (for SAST, secrets, SCA, IaC)
+#  - targets/juice-shop-run : prebuilt Node 24 upstream release (for DAST)
 set -euo pipefail
 
 LAB="$(cd "$(dirname "$0")/.." && pwd)"
 source "$LAB/tools/versions"
+source "$LAB/tools/target-src"
 V="$JUICE_SHOP_VERSION"
 
 src="$LAB/targets/juice-shop-src"
-if [[ -d "$src/.git" ]] && [[ "$(git -C "$src" describe --tags --exact-match 2>/dev/null)" == "v$V" ]]; then
-  echo "==> Juice Shop source v$V already present"
+REF="$JUICE_SHOP_SRC_REF"
+[[ "$REF" =~ ^[0-9a-f]{40}$ ]] || { echo "JUICE_SHOP_SRC_REF must be a full commit hash" >&2; exit 1; }
+if [[ -d "$src/.git" ]] && [[ "$(git -C "$src" rev-parse HEAD 2>/dev/null)" == "$REF" ]]; then
+  echo "==> Juice Shop source ${REF:0:12} already present"
 else
-  echo "==> Cloning Juice Shop source v$V"
-  rm -rf "$src"
-  git -c advice.detachedHead=false clone --quiet --depth 1 --branch "v$V" \
-    https://github.com/juice-shop/juice-shop.git "$src"
+  # Fetch exactly that commit (GitHub serves any commit by hash); git checks
+  # the content against the hash, so the pin is also the integrity check.
+  echo "==> Fetching Juice Shop source ${REF:0:12} from $JUICE_SHOP_SRC_REPO"
+  rm -rf "$src"; mkdir -p "$src"
+  git -C "$src" init --quiet
+  git -C "$src" fetch --quiet --depth 1 "$JUICE_SHOP_SRC_REPO" "$REF"
+  git -C "$src" -c advice.detachedHead=false checkout --quiet FETCH_HEAD
+  [[ "$(git -C "$src" rev-parse HEAD)" == "$REF" ]] || { echo "Fetched the wrong commit" >&2; exit 1; }
 fi
 
 # Our fixes to Juice Shop, as patches: patches/juice-shop-src/*.patch for the
 # source (static scans), patches/juice-shop-run/*.patch for the prebuilt
-# release (DAST). The source is reset to the pinned tag first, so the result
-# is always "upstream + our patches" and nothing else.
+# release (DAST). The source is reset to the pinned commit first, so the
+# result is always "pinned source + our patches" and nothing else. Fixes that
+# are merged in the fork no longer need a source patch.
 shopt -s nullglob
 src_patches=("$LAB"/patches/juice-shop-src/*.patch)
 run_patches=("$LAB"/patches/juice-shop-run/*.patch)

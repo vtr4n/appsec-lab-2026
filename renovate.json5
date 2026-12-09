@@ -42,6 +42,14 @@
       ],
     },
     {
+      // tools/target-src: the Juice Shop fork, pinned by commit on a branch
+      customType: "regex",
+      managerFilePatterns: ["/^tools/target-src$/"],
+      matchStrings: [
+        "# renovate: datasource=(?<datasource>git-refs) depName=(?<depName>\\S+) branch=(?<currentValue>\\S+)\\n[A-Z_]+_REPO=(?<packageName>\\S+)\\n[A-Z_]+_REF=(?<currentDigest>[0-9a-f]{40})",
+      ],
+    },
+    {
       // images/images.txt: "name | registry/repo:tag@sha256:... | role"
       customType: "regex",
       managerFilePatterns: ["/^images/images\\.txt$/"],
@@ -95,6 +103,18 @@
       dependencyDashboardApproval: true,
       prBodyNotes: [
         "**Before merging:** update `DEFECTDOJO_COMPOSE_SHA256` after checking the new compose file, back up the database, then `./lab dojo up` and an `./lab import-ci` to test it locally.",
+      ],
+    },
+    {
+      // The Juice Shop fork: a merge there (tested by the fork's CI) should
+      // reach the scans and DefectDojo soon, so no schedule and no waiting.
+      // Commits have no release date anyway.
+      matchDepNames: ["vtr4n/juice-shop"],
+      schedule: ["at any time"],
+      minimumReleaseAge: null,
+      commitMessageTopic: "Juice Shop source (fork)",
+      prBodyNotes: [
+        "Moves the static scans to the fork's latest `renovate-lab` commit. After merging, run `./lab import-ci`: findings fixed in the fork close in DefectDojo.",
       ],
     },
     {

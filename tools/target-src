@@ -1,0 +1,12 @@
+# Juice Shop source for the static scans (sourced by scripts/get-target.sh):
+# the Renovate fork of Juice Shop, pinned by commit (a commit hash verifies
+# itself). Renovate proposes the new commit whenever the fork's renovate-lab
+# branch moves. DAST still runs upstream's prebuilt release, JUICE_SHOP_VERSION
+# in tools/versions.
+#
+# Kept apart from tools/versions, whose hash keys the CI tool cache: a new
+# source commit should not reinstall the scanners.
+
+# renovate: datasource=git-refs depName=vtr4n/juice-shop branch=renovate-lab
+JUICE_SHOP_SRC_REPO=https://github.com/vtr4n/juice-shop.git
+JUICE_SHOP_SRC_REF=64b76c18ce46345cfb5989dc042554c62e46f437

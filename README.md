@@ -200,8 +200,10 @@ local runs and CI scan "upstream + our patches":
   no install scripts) and moves the package in with its dependencies nested
   inside it, so nothing else in the release changes.
 
-The source is reset to the pinned tag before patching and each patch is
+The source is reset to the pinned commit before patching and each patch is
 verified with a reverse check, so a patch that does not apply stops the run.
+Source fixes can also be merged in the Juice Shop fork instead (next
+section): then they need no patch here.
 
 Workflow, as done for `0001-search-sqli-bound-parameters.patch`:
 
@@ -261,8 +263,23 @@ hijacked or broken release is usually pulled before it reaches the lab.
 Security fixes (from osv.dev) skip the wait and the schedule.
 
 Juice Shop's own dependencies (handlebars, lodash...) are not in this
-repository, so Renovate cannot update them here: that is the application
-team's repository in real life, and `patches/` in this lab.
+repository, so Renovate cannot update them here. They are updated in a fork,
+[`vtr4n/juice-shop`](https://github.com/vtr4n/juice-shop) (branch
+`renovate-lab`, from v20.5.0), which has its own Renovate config and a CI
+running Juice Shop's tests: the application team's repository, in real life.
+
+The static scans use the fork's source, pinned by commit in
+[`tools/target-src`](tools/target-src), and the lab's Renovate proposes the
+new commit as soon as `renovate-lab` moves:
+
+```
+fork: Renovate pull request → fork CI (tests) → merge on renovate-lab
+lab:  Renovate "Update Juice Shop source (fork)" → gate → merge
+      → ./lab import-ci → the fixed findings close in DefectDojo
+```
+
+DAST and the image scan still use upstream's prebuilt release and image, so
+a dependency fixed in the fork stays open in the `image-juice-shop-*` tests.
 
 ## Custom Semgrep rules
 
