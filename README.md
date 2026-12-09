@@ -367,7 +367,11 @@ scanned source (root and `frontend/`) and writes `reports/fix-plan.md`:
   a path to a vulnerable copy that a full re-resolve changes; the command is
   run on a copy and its result scanned, so the report gives what it really
   fixes, how many lockfile entries it changes against a full re-resolve, any
-  advisory it would introduce, and any `package.json` range npm raises;
+  advisory it would introduce, and any `package.json` range npm raises. The
+  command is then minimised: each parent package is left out in turn (in
+  parallel) and stays out if the fixes are the same. npm only takes releases
+  at least 3 days old (`FIXPLAN_BEFORE_DAYS`, npm `--before`): a malicious
+  version is usually pulled within that time;
 - upgrades of direct dependencies ranked by how many vulnerabilities, and
   how many of the gate's findings, each one fixes: which Renovate updates
   are worth approving first;
@@ -390,6 +394,35 @@ on the run's page). `--reuse` on `scripts/fix-plan.py` re-renders the report
 from the saved `fix-plan.json`. Development dependencies are included and
 labelled "dev" (cross-spawn, a dev-only critical, was invisible otherwise);
 `FIXPLAN_DEV=0` limits the plan to production dependencies.
+
+### Lockfile fix pull requests
+
+`./lab fixplan --apply` works out only the targeted lockfile update (about a
+minute, no "relax" step) and writes the verified lockfiles into
+`TARGET_SRC`, for each project where it fixes something, introduces nothing
+and leaves `package.json` alone. npm never runs in the checkout itself: the
+lockfile written is the one produced and scanned on a copy. The pull
+request text (each advisory fixed, with its package) goes to
+`reports/fix-pr.md`.
+
+The reusable workflow `.github/workflows/appsec-fix.yml` does this in the
+application's own repository and opens or updates one standing pull request
+on the branch `appsec/lockfile-fixes`; the application's tests and AppSec
+scan run on it, and a person merges it. Each run starts again from the base
+branch: it pushes only when the result differs (so CI does not rerun for
+nothing), and closes the pull request when nothing is left to fix. The
+Juice Shop fork calls it weekly and on demand.
+
+Pushing uses a GitHub App installed on the application's repository only,
+with Contents and Pull requests write: a pull request opened with the
+workflow's own `GITHUB_TOKEN` would not start the application's CI. The
+App's token is created after npm and the scanners have run. To set it up:
+GitHub → Settings → Developer settings → GitHub Apps → New GitHub App, no
+webhook, repository permissions Contents and Pull requests "Read and write",
+"Only on this account"; install it on the application's repository only;
+generate a private key; in the application's repository store the App's
+client ID as the variable `APPSEC_FIX_CLIENT_ID` and the key as the secret
+`APPSEC_FIX_PRIVATE_KEY`.
 
 ## Scanning in the application's own CI
 

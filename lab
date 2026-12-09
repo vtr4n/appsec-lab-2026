@@ -201,7 +201,13 @@ cmd_accept() { python3 -I "$LAB/scripts/gate.py" accept "$REPORTS" "$BASELINE" -
 cmd_fixplan() {
   need osv-scanner; need_src; mkdir -p "$REPORTS"
   command -v npm >/dev/null || { echo "fixplan needs npm (it resolves versions with npm --package-lock-only)" >&2; exit 1; }
-  step "Fix plan: which dependency updates fix which vulnerabilities (10 minutes or more)"
+  if [[ "${1:-}" == --apply ]]; then
+    step "Fix plan: apply the targeted lockfile updates to $TARGET_SRC"
+    python3 -I "$LAB/scripts/fix-plan.py" "$TARGET_SRC" "$REPORTS" --apply
+    echo "Pull request text: $REPORTS/fix-pr.md"
+    return
+  fi
+  step "Fix plan: which dependency updates fix which vulnerabilities (a few minutes)"
   python3 -I "$LAB/scripts/fix-plan.py" "$TARGET_SRC" "$REPORTS" >/dev/null
   echo "Written to $REPORTS/fix-plan.md"
 }
@@ -262,8 +268,11 @@ Results
   accept ARGS    add current findings to the baseline: --reason "..." [--owner]
                  [--days 90] [--tool T] [--rule R] [--min-severity S]
   truth          recall against Juice Shop's own vulnerability markers
-  fixplan        which dependency updates would fix which vulnerabilities
-                 (osv-scanner guided remediation on copies; FIXPLAN_DEV=0: production only)
+  fixplan [--apply]
+                 which dependency updates would fix which vulnerabilities
+                 (osv-scanner guided remediation on copies; FIXPLAN_DEV=0: production only;
+                 FIXPLAN_BEFORE_DAYS=3: ignore newer releases). --apply writes the
+                 verified targeted lockfile updates into TARGET_SRC (no package.json change)
 
 DefectDojo (local, needs Podman + docker-compose)
   dojo up|down|status|logs|login|destroy

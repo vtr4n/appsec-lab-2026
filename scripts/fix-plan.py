@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """Which dependency updates would fix which known vulnerabilities.
 
-  fix-plan.py SRC_DIR REPORT_DIR [--reuse]
+  fix-plan.py SRC_DIR REPORT_DIR [--reuse | --apply]
 
 --reuse renders the report again from REPORT_DIR/fix-plan.json (the saved
 osv-scanner output) without running the analysis.
+
+--apply works out only the targeted lockfile update (no relax) and writes
+the verified lockfile into SRC_DIR, for each project where it fixes
+something, introduces nothing and leaves package.json alone. The pull
+request text goes to REPORT_DIR/fix-pr.md and a summary to fix-apply.json.
+npm never runs in SRC_DIR: the lockfile is the one checked on a copy.
 
 For each npm project in the scanned source (the root and frontend/), runs
 osv-scanner's guided remediation twice:
@@ -20,7 +26,13 @@ lockfile with npm, find which of the changed packages lie on a path to a
 vulnerable one, and run `npm update` on just those (plus the in-place
 packages) on another copy. The result is scanned again, so the report says
 what the command really fixes, how many lockfile entries it changes against
-a full re-resolve, and anything it would introduce.
+a full re-resolve, and anything it would introduce. The command is then
+minimised: each parent package is left out in turn (in parallel), and kept
+out if the fixes stay the same.
+
+npm only takes releases older than FIXPLAN_BEFORE_DAYS days (default 3,
+0 for none; npm --before): a just-published malicious version is usually
+pulled within that time.
 
 All of this runs in parallel (both projects, every step). Downgrades that
 osv-scanner proposes in-place (it counts what an older version fixes, not
@@ -61,7 +73,12 @@ sys.path.insert(0, os.path.join(LAB, "scripts"))
 import renovate_dashboard as rd  # noqa: E402
 OSV = os.path.join(LAB, "bin", "osv-scanner")
 DEV = os.environ.get("FIXPLAN_DEV", "1") != "0"
-NPM_FLAGS = ["--package-lock-only", "--ignore-scripts", "--no-audit", "--no-fund", "--loglevel=error"]
+APPLY = "--apply" in sys.argv[3:]
+BEFORE_DAYS = int(os.environ.get("FIXPLAN_BEFORE_DAYS", "3"))
+BEFORE = (time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - BEFORE_DAYS * 86400))
+          if BEFORE_DAYS > 0 else None)
+NPM_FLAGS = ["--package-lock-only", "--ignore-scripts", "--no-audit", "--no-fund", "--loglevel=error"] \
+    + ([f"--before={BEFORE}"] if BEFORE else [])
 
 
 def progress(msg, end="\n"):
@@ -167,6 +184,19 @@ def changed_entries(a, b):
     return sum(1 for k in set(a) | set(b) if k and (a.get(k) or {}).get("version") != (b.get(k) or {}).get("version"))
 
 
+def try_update(project, names):
+    """`npm update NAMES` on a copy of PROJECT: (lockfile packages, scan,
+    package.json after, lockfile text)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        for f in ("package.json", "package-lock.json"):
+            shutil.copy(os.path.join(project, f), tmp)
+        if names:
+            npm(["update", *sorted(names)], tmp)
+        path = os.path.join(tmp, "package-lock.json")
+        pkgs = lock_packages(path)
+        return pkgs, keep(scan(path), pkgs), json.load(open(os.path.join(tmp, "package.json"))), open(path).read()
+
+
 def targeted(project, name, inplace):
     """The smallest `npm update` found that fixes what in-place and a full
     re-resolve fix, verified by scanning its result."""
@@ -175,56 +205,77 @@ def targeted(project, name, inplace):
     cur_path = os.path.join(project, "package-lock.json")
     cur = lock_packages(cur_path)
     before = keep(scan(cur_path), cur)
-    with tempfile.TemporaryDirectory() as full_dir, tempfile.TemporaryDirectory() as tgt_dir:
+    pj_before = json.load(open(os.path.join(project, "package.json")))
+    with tempfile.TemporaryDirectory() as full_dir:
         # 1. Re-resolve everything (what Renovate's lockfile maintenance does)
         shutil.copy(os.path.join(project, "package.json"), full_dir)
         npm(["install"], full_dir)
         full_path = os.path.join(full_dir, "package-lock.json")
         full = lock_packages(full_path)
         resolved = keep(scan(full_path), full)
-        # 2. What to fix: in-place updates (no downgrades) and what re-resolving fixes
-        ip_names = {u["name"] for p in inplace.get("patches") or [] for u in p.get("packageUpdates") or []
-                    if not is_downgrade(u)}
-        ip_ids = {i for p in inplace.get("patches") or []
-                  if not any(is_downgrade(u) for u in p.get("packageUpdates") or [])
-                  for i in ids(p)}
-        goal = (set(before) - set(resolved)) | (ip_ids & set(before))
-        # 3. Packages on a path from the root to a vulnerable copy that re-resolving changes
-        vulnerable = {(n, v) for i in goal for n, v in before[i]}
-        up = parents_of(cur)
-        todo = [k for k, e in cur.items() if k and (pkg_name(k), e.get("version")) in vulnerable]
-        seen = set(todo)
-        while todo:
-            for parent in up.get(todo.pop(), ()):
-                if parent and parent not in seen:
-                    seen.add(parent)
-                    todo.append(parent)
-        versions = lambda pk, n: {e.get("version") for k, e in pk.items() if k and pkg_name(k) == n}
-        names = {pkg_name(k) for k in seen if versions(cur, pkg_name(k)) != versions(full, pkg_name(k))}
-        names |= ip_names | {n for n, _ in vulnerable}
+    # 2. What to fix: in-place updates (no downgrades) and what re-resolving fixes
+    ip_names = {u["name"] for p in inplace.get("patches") or [] for u in p.get("packageUpdates") or []
+                if not is_downgrade(u)}
+    ip_ids = {i for p in inplace.get("patches") or []
+              if not any(is_downgrade(u) for u in p.get("packageUpdates") or [])
+              for i in ids(p)}
+    goal = (set(before) - set(resolved)) | (ip_ids & set(before))
+    # 3. Packages on a path from the root to a vulnerable copy that re-resolving changes
+    vulnerable = {(n, v) for i in goal for n, v in before[i]}
+    up = parents_of(cur)
+    todo = [k for k, e in cur.items() if k and (pkg_name(k), e.get("version")) in vulnerable]
+    seen = set(todo)
+    while todo:
+        for parent in up.get(todo.pop(), ()):
+            if parent and parent not in seen:
+                seen.add(parent)
+                todo.append(parent)
+    versions = lambda pk, n: {e.get("version") for k, e in pk.items() if k and pkg_name(k) == n}
+    must = ip_names | {n for n, _ in vulnerable}
+    parents = {pkg_name(k) for k in seen if versions(cur, pkg_name(k)) != versions(full, pkg_name(k))} - must
+    names = must | parents
+    if not goal:
+        tgt, after, pj_after, text = cur, before, pj_before, open(cur_path).read()
+    else:
         # 4. Apply on a copy and verify
-        for f in ("package.json", "package-lock.json"):
-            shutil.copy(os.path.join(project, f), tgt_dir)
-        pj_before = json.load(open(os.path.join(tgt_dir, "package.json")))
-        if names:
-            npm(["update", *sorted(names)], tgt_dir)
-        tgt_path = os.path.join(tgt_dir, "package-lock.json")
-        tgt = lock_packages(tgt_path)
-        after = keep(scan(tgt_path), tgt)
-        pj_after = json.load(open(os.path.join(tgt_dir, "package.json")))
-        ranges = sorted(f"{n}: {pj_before[k][n]} → {pj_after[k][n]}"
-                        for k in ("dependencies", "devDependencies", "optionalDependencies")
-                        for n in (pj_before.get(k) or {}) if (pj_after.get(k) or {}).get(n) != pj_before[k][n])
+        tgt, after, pj_after, text = try_update(project, names)
+        fixed = set(before) - set(after)
+        # 5. Minimise: leave each parent out in turn; keep it out if the fixes stay
+        def without(n):
+            try:
+                _, a, _, _ = try_update(project, names - {n})
+                return n if fixed <= set(before) - set(a) and not set(a) - set(before) else None
+            except Exception:
+                return None
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            drop = {n for n in pool.map(without, sorted(parents)) if n}
+        if drop:
+            trial = try_update(project, names - drop)
+            if fixed <= set(before) - set(trial[1]) and not set(trial[1]) - set(before):
+                names -= drop
+                tgt, after, pj_after, text = trial
+            else:  # parents that are only optional together: fall back to one at a time
+                for n in sorted(drop):
+                    trial = try_update(project, names - {n})
+                    if fixed <= set(before) - set(trial[1]) and not set(trial[1]) - set(before):
+                        names -= {n}
+                        tgt, after, pj_after, text = trial
+    ranges = sorted(f"{n}: {pj_before[k][n]} → {(pj_after.get(k) or {}).get(n)}"
+                    for k in ("dependencies", "devDependencies", "optionalDependencies")
+                    for n in (pj_before.get(k) or {}) if (pj_after.get(k) or {}).get(n) != pj_before[k][n])
     out = {
         "names": sorted(names),
         "goal": sorted(goal),
         "fixed": sorted(set(before) - set(after)),
+        "fixed_packages": {i: sorted(f"{n} {v}" for n, v in before[i]) for i in set(before) - set(after)},
         "introduced": sorted(set(after) - set(before)),
         "missed": sorted(goal - (set(before) - set(after))),
         "changed": changed_entries(cur, tgt),
         "changed_full": changed_entries(cur, full),
         "full_fixed": sorted(set(before) - set(resolved)),
         "ranges": ranges,
+        "before": BEFORE,
+        "_lockfile": text,
     }
     progress(f"  {name}: targeted update: {len(out['names'])} packages fix {len(out['fixed'])} "
              f"vulnerabilities, {out['changed']} lockfile entries ({took(started)})")
@@ -315,12 +366,64 @@ def ids(patch):
     return sorted({v["id"] for v in patch.get("fixed") or []})
 
 
+def apply(projects):
+    """Targeted update only, written into the checkout; pull request text."""
+    def one(rel, project):
+        name = rel or "root"
+        return name, targeted(project, name, run_fix(project, "in-place", name))
+    with ThreadPoolExecutor(max_workers=len(projects)) as pool:
+        done = dict(pool.map(lambda a: one(*a), projects))
+    summary, body = {}, []
+    for rel, project in projects:
+        name, t = rel or "root", done[rel or "root"]
+        where = f"`{rel}/package-lock.json`" if rel else "`package-lock.json`"
+        if not t["fixed"]:
+            summary[name] = {"applied": False, "reason": "nothing to fix within the current ranges"}
+            continue
+        if t["introduced"] or t["ranges"]:
+            reason = ("it would introduce " + ", ".join(t["introduced"])) if t["introduced"] else \
+                     ("npm would change package.json: " + "; ".join(t["ranges"]))
+            summary[name] = {"applied": False, "reason": reason}
+            body += [f"### {where}: not changed", "", f"Skipped: {reason}.", ""]
+            continue
+        open(os.path.join(project, "package-lock.json"), "w").write(t["_lockfile"])
+        summary[name] = {"applied": True, "fixed": t["fixed"], "changed": t["changed"], "names": t["names"]}
+        cd = f"cd {rel} && " if rel else ""
+        body += [f"### {where}", "",
+                 f"Fixes {len(t['fixed'])} known vulnerabilities and changes {t['changed']} lockfile entries "
+                 f"(re-resolving the whole lockfile would change {t['changed_full']}). Produced with:", "",
+                 "```sh",
+                 f"{cd}npm update {' '.join(t['names'])} --package-lock-only --ignore-scripts"
+                 + (f" --before={t['before']}" if t.get("before") else ""),
+                 "```", "",
+                 "| Advisory | Package |", "|---|---|"]
+        body += [f"| {advisory_link(i)} | {', '.join(t['fixed_packages'][i])} |" for i in t["fixed"]] + [""]
+        if t["missed"]:
+            body += ["Only a full re-resolve fixes: " + " ".join(advisory_link(i) for i in t["missed"]), ""]
+    applied = [n for n, v in summary.items() if v.get("applied")]
+    head = ["Lockfile-only updates that fix known vulnerabilities, within the ranges `package.json` "
+            "already allows: no `package.json` change, nothing installed, no package script run. "
+            "Each lockfile was produced on a copy and scanned again with osv-scanner: it fixes what is "
+            "listed and introduces no known vulnerability."
+            + (f" Only releases published before {BEFORE[:10]} were used." if BEFORE else ""), "",
+            "Generated by the AppSec lab's fix plan (`./lab fixplan --apply`). Review and merge as any "
+            "dependency update: the tests and the AppSec scan run on this pull request.", ""]
+    open(os.path.join(reports, "fix-pr.md"), "w").write("\n".join(head + body))
+    json.dump(summary, open(os.path.join(reports, "fix-apply.json"), "w"), indent=1)
+    print(f"Applied to: {', '.join(applied) or 'nothing'}")
+    for n, v in summary.items():
+        if not v.get("applied"):
+            print(f"  {n}: {v['reason']}")
+
+
 def main():
+    projects = [(rel, os.path.join(src, rel)) for rel in ("", "frontend")
+                if os.path.exists(os.path.join(src, rel, "package-lock.json"))]
+    if APPLY:
+        return apply(projects)
     gate = gate_findings()
     fork = fork_context()
     saved = json.load(open(os.path.join(reports, "fix-plan.json"))) if REUSE else {}
-    projects = [(rel, os.path.join(src, rel)) for rel in ("", "frontend")
-                if os.path.exists(os.path.join(src, rel, "package-lock.json"))]
     results = {}
     if not REUSE:
         def pipeline(project, name):
@@ -395,11 +498,13 @@ def main():
             md += ["Nothing to fix within the current ranges.", ""]
         else:
             fixed_any |= set(tgt["fixed"])
-            md += [f"`{cd}npm update {' '.join(tgt['names'])} --package-lock-only --ignore-scripts`", "",
+            md += [f"`{cd}npm update {' '.join(tgt['names'])} --package-lock-only --ignore-scripts"
+                   + (f" --before={tgt['before']}" if tgt.get("before") else "") + "`", "",
                    f"Fixes {len(tgt['fixed'])} vulnerabilities ({sum(gate.get(i, 0) for i in tgt['fixed'])} gate "
                    f"findings), checked by scanning the result, and changes {tgt['changed']} lockfile entries. "
                    f"Re-resolving the whole lockfile (Renovate's lockfile maintenance) fixes "
-                   f"{len(tgt['full_fixed'])} and changes {tgt['changed_full']}.", ""]
+                   f"{len(tgt['full_fixed'])} and changes {tgt['changed_full']}."
+                   + (f" Both only use releases published before {tgt['before'][:10]} (npm `--before`)." if tgt.get("before") else ""), ""]
             if tgt["missed"]:
                 md += [f"Not reached by the command (a full re-resolve fixes them): "
                        f"{' '.join(advisory_link(i) for i in tgt['missed'])}", ""]
@@ -453,6 +558,8 @@ def main():
         plan[name] = {"vulnerabilities": len(vulns), "in_place": inplace, "relax": relax, "targeted": tgt,
                       "not_fixed": rest}
 
+    for v in plan.values():
+        (v.get("targeted") or {}).pop("_lockfile", None)
     json.dump(plan, open(os.path.join(reports, "fix-plan.json"), "w"), indent=1)
     open(os.path.join(reports, "fix-plan.md"), "w").write("\n".join(md))
     print("\n".join(md))

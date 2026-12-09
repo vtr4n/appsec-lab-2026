@@ -1,0 +1,199 @@
+# Reusable lockfile fix for application repositories: the lab's fix plan
+# works out, on the caller's own code, the smallest `npm update` within the
+# current ranges that fixes known vulnerabilities, checks the result on a
+# copy (scanned again: fixes what it says, introduces nothing, package.json
+# unchanged) and opens or updates one pull request with the new lockfiles.
+# Nothing is merged: the caller's tests and scans run on the pull request.
+#
+#   on:
+#     schedule: [{cron: "23 6 * * 1"}]
+#     workflow_dispatch:
+#   jobs:
+#     lockfile-fixes:
+#       uses: vtr4n/appsec-lab-2026/.github/workflows/appsec-fix.yml@<sha>
+#       permissions:
+#         contents: read
+#       with:
+#         client-id: ${{ vars.APPSEC_FIX_CLIENT_ID }}
+#       secrets:
+#         app-private-key: ${{ secrets.APPSEC_FIX_PRIVATE_KEY }}
+#
+# Pushing and opening the pull request use a GitHub App installed on the
+# caller's repository only (Contents and Pull requests: read and write): a
+# pull request opened with the workflow's own GITHUB_TOKEN would not start
+# the caller's CI. The App's token is created after npm and the scanners
+# have run, and only the push and the pull request steps see it.
+name: appsec-fix
+on:
+  workflow_call:
+    inputs:
+      client-id:
+        description: Client ID of the GitHub App that pushes the branch and opens the pull request
+        type: string
+        required: true
+      branch:
+        description: Branch the fixes are pushed to (force-pushed, one standing pull request)
+        type: string
+        default: appsec/lockfile-fixes
+      base:
+        description: Branch to fix and to open the pull request against (empty = the default branch)
+        type: string
+        default: ""
+      before-days:
+        description: Only use releases published at least this many days ago (0 = no delay)
+        type: number
+        default: 3
+      node-version:
+        description: Node.js version npm runs with
+        type: string
+        default: "24"
+    secrets:
+      app-private-key:
+        description: Private key of the GitHub App
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: appsec-fix-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      BASE: ${{ inputs.base != '' && inputs.base || github.event.repository.default_branch }}
+      BRANCH: ${{ inputs.branch }}
+    steps:
+      - name: Which lab commit
+        run: |
+          echo "Lab tooling: ${{ job.workflow_repository }}@${{ job.workflow_sha }}"
+          [[ -n "${{ job.workflow_repository }}" && -n "${{ job.workflow_sha }}" ]] \
+            || { echo "::error::job.workflow_repository/sha are empty: cannot tell which lab commit to use"; exit 1; }
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: lab
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ env.BASE }}
+          path: src
+          persist-credentials: false
+
+      - name: Cache pinned tools
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            lab/bin
+            lab/downloads
+            lab/tools/*/
+          key: lab-tools-static-${{ runner.os }}-${{ hashFiles('lab/tools/versions', 'lab/scripts/install-tools.sh') }}
+
+      - name: Install tools (checksums verified, ZAP skipped)
+        run: SKIP_ZAP=1 lab/lab install
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      # npm and osv-scanner run on copies, with --ignore-scripts, and no token
+      # exists yet; only the verified lockfiles are written into src/
+      - name: Work out and apply the lockfile fixes
+        id: apply
+        env:
+          TARGET_SRC: ${{ github.workspace }}/src
+          REPORTS: ${{ github.workspace }}/reports
+          FIXPLAN_BEFORE_DAYS: ${{ inputs.before-days }}
+        run: |
+          lab/lab fixplan --apply
+          changed=$(git -C src status --porcelain | awk '{print $2}')
+          if [[ -z "$changed" ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          # Only lockfiles may change
+          if grep -vqE '(^|/)package-lock\.json$' <<< "$changed"; then
+            echo "::error::Files other than lockfiles changed: $(tr '\n' ' ' <<< "$changed")"; exit 1
+          fi
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          cat reports/fix-pr.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: GitHub App token (this repository only)
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ inputs.client-id }}
+          private-key: ${{ secrets.app-private-key }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Push the branch
+        id: push
+        if: steps.apply.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          SLUG: ${{ steps.app.outputs.app-slug }}
+        run: |
+          cd src
+          id=$(gh api "/users/${SLUG}%5Bbot%5D" --jq .id)
+          git config user.name "${SLUG}[bot]"
+          git config user.email "${id}+${SLUG}[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -s -F - <<EOF
+          Update vulnerable dependencies within their ranges (lockfile only)
+
+          Generated by the AppSec lab's fix plan (${{ job.workflow_repository }}@${{ job.workflow_sha }}):
+          npm update --package-lock-only --ignore-scripts, checked by scanning the result.
+          EOF
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          # Same content as the branch already holds (same base, same fixes):
+          # do not push, so the pull request's CI does not run again for nothing
+          if git -c http.extraheader="$auth" fetch -q --depth=2 origin "refs/heads/$BRANCH:refs/remotes/origin/$BRANCH" 2>/dev/null \
+             && [[ "$(git rev-parse "origin/$BRANCH^{tree}")" == "$(git rev-parse "HEAD^{tree}")" ]] \
+             && [[ "$(git rev-parse "origin/$BRANCH~1" 2>/dev/null)" == "$(git rev-parse HEAD~1)" ]]; then
+            echo "The branch already has these fixes on this base: not pushed"
+          else
+            git -c http.extraheader="$auth" push -q --force origin "HEAD:refs/heads/$BRANCH"
+            echo "Pushed $BRANCH"
+          fi
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          CHANGED: ${{ steps.apply.outputs.changed }}
+        run: |
+          pr=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [[ "$CHANGED" != true ]]; then
+            if [[ -n "$pr" ]]; then
+              gh pr close "$pr" --repo "$GITHUB_REPOSITORY" --delete-branch \
+                --comment "Nothing left to fix within the current ranges on \`$BASE\`: closing."
+            fi
+            echo "Nothing to fix within the current ranges" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [[ -n "$pr" ]]; then
+            gh pr edit "$pr" --repo "$GITHUB_REPOSITORY" --body-file reports/fix-pr.md
+            echo "Updated pull request #$pr"
+          else
+            gh pr create --repo "$GITHUB_REPOSITORY" --base "$BASE" --head "$BRANCH" \
+              --title "Security: update vulnerable dependencies within their ranges (lockfile only)" \
+              --body-file reports/fix-pr.md
+          fi
+
+      - name: Keep the plan
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: appsec-fix
+          path: |
+            reports/fix-pr.md
+            reports/fix-apply.json
+          if-no-files-found: ignore
