@@ -2,18 +2,28 @@
 # Pull the latest CI reports from GitHub and reimport them into the local
 # DefectDojo, so DefectDojo stays private and nothing reaches into this machine.
 #
-#   ./lab import-ci              latest static and DAST runs on main
+#   ./lab import-ci              latest static scan of the application (its own
+#                                CI, on its default branch) and latest DAST run
 #   ./lab import-ci --run ID     the reports of one CI run (to replay history)
+#   ./lab import-ci --repo R     static scans from repository R (owner/name)
 #   ./lab import-ci --local      the local reports/ directory instead of CI
 #
-# GitHub token: a fine-grained, read-only token for this repository only
-# (permission "Actions: Read"), stored in ~/.config/appsec-lab/github-token
-# with mode 600. Downloading artifacts needs it even for a public repository.
+# The static scans come from the application's own CI (the reusable
+# appsec-scan workflow, artifact "appsec-reports"): by default the Juice Shop
+# fork named in tools/target-src. --repo vtr4n/appsec-lab-2026 imports the
+# lab's own static scans instead (artifact "appsec-static-reports"). DAST
+# still runs in the lab. "CI static" has one source at a time: importing both
+# would close and reopen findings on every import.
+#
+# GitHub token: a fine-grained, read-only token (permission "Actions: Read")
+# for the lab and the application's repository, stored in
+# ~/.config/appsec-lab/github-token with mode 600. Downloading artifacts needs
+# it even for a public repository.
 set -euo pipefail
 
 LAB="$(cd "$(dirname "$0")/.." && pwd)"
 ENV="$LAB/defectdojo/.env"
-REPO="${GITHUB_REPO:-vtr4n/appsec-lab-2026}"
+REPO="${GITHUB_REPO:-vtr4n/appsec-lab-2026}"   # the lab: DAST, and its own static scans
 TOKEN_FILE="${GITHUB_TOKEN_FILE:-$HOME/.config/appsec-lab/github-token}"
 PRODUCT_TYPE="AppSec lab"
 PRODUCT="${DD_PRODUCT:-OWASP Juice Shop}"
@@ -32,8 +42,10 @@ DD_TOKEN=$(curl -fs "$DOJO/api/v2/api-token-auth/" \
 # which commit, branch and CI run produced the report. Set by fetch() for CI
 # artifacts; for --local, the lab's own commit (it pins the target and patches).
 CTX_COMMIT="" CTX_BRANCH="" CTX_BUILD="" CTX_URI=""
-# Version label for DefectDojo: the fork commit (source) and the image digest
+# Version label for DefectDojo: the fork commit (source) and the image digest.
+# For the application's own scans it comes from the run's scan-context.json.
 source "$LAB/tools/target-src"
+APP_REPO=$(sed -E 's#^https://github.com/##; s#\.git$##' <<< "$JUICE_SHOP_SRC_REPO")
 TARGET_VERSION="juice-shop fork ${JUICE_SHOP_SRC_REF:0:7}, image $(awk -F'|' '$3 ~ /gate/ { print $2 }' "$LAB/images/images.txt" | grep -oE 'sha256:[0-9a-f]{12}')"
 
 # reimport FILE ENGAGEMENT TEST_TITLE [SCAN_TYPE]
@@ -73,7 +85,20 @@ import_dir() {
   # A RETURN trap stays set after this function returns and would fire again
   # in the caller, where $stamped no longer exists: remove it once it has run.
   trap 'rm -rf "$stamped"; trap - RETURN' RETURN
-  python3 -I "$LAB/scripts/gate.py" stamp "$dir" "$stamped" --root "$LAB/targets/juice-shop-src" | sed 's/^/  /'
+  # Fingerprints must be computed as the scanning CI computed them. Reports
+  # from the reusable workflow carry scan-context.json: the scan ran in
+  # /home/runner/work/<name>/<name> with the code in src/ (scanners write
+  # paths relative to either, or absolute). The lab's own reports are
+  # recognised by their targets/<name>/ paths.
+  local where=(--root "$LAB/targets/juice-shop-src")
+  if [[ -f "$dir/scan-context.json" ]]; then
+    local name ws
+    name=$(jq -r '.repository | split("/")[1]' "$dir/scan-context.json")
+    ws="/home/runner/work/$name/$name"
+    where=(--root "$ws/src" --cwd "$ws")
+    TARGET_VERSION=$(jq -r '"juice-shop fork \(.commit[0:7]), image \((.image // "") | capture("(?<d>sha256:[0-9a-f]{12})").d // "none")"' "$dir/scan-context.json")
+  fi
+  python3 -I "$LAB/scripts/gate.py" stamp "$dir" "$stamped" "${where[@]}" | sed 's/^/  /'
   shopt -s nullglob
   for f in "$stamped"/*.sarif; do
     reimport "$f" "$engagement" "$(basename "$f" .sarif)" || rc=1
@@ -94,37 +119,49 @@ fi
 [[ "$(stat -c %a "$TOKEN_FILE")" == 600 ]] || { echo "$TOKEN_FILE must be mode 600" >&2; exit 1; }
 GH=(-fsSL -H "Authorization: Bearer $(cat "$TOKEN_FILE")" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28")
 
-RUN_FILTER=""
-[[ "${1:-}" == --run ]] && { RUN_FILTER="${2:?usage: ./lab import-ci --run RUN_ID}"; [[ "$RUN_FILTER" =~ ^[0-9]+$ ]] || { echo "Not a run id: $RUN_FILTER" >&2; exit 2; }; }
+RUN_FILTER="" STATIC_REPO="$APP_REPO"
+while (( $# )); do
+  case "$1" in
+    --run) RUN_FILTER="${2:?usage: ./lab import-ci --run RUN_ID}"; shift 2
+           [[ "$RUN_FILTER" =~ ^[0-9]+$ ]] || { echo "Not a run id: $RUN_FILTER" >&2; exit 2; } ;;
+    --repo) STATIC_REPO="${2:?usage: ./lab import-ci --repo owner/name}"; shift 2 ;;
+    *) echo "Unknown option $1" >&2; exit 2 ;;
+  esac
+done
 
-# fetch ARTIFACT_NAME ENGAGEMENT: newest unexpired artifact from a run on main,
-# or the artifact of run $RUN_FILTER
+# fetch REPO ARTIFACT_NAME ENGAGEMENT: newest unexpired artifact from a run on
+# the repository's default branch, or the artifact of run $RUN_FILTER
 fetch() {
-  local name="$1" engagement="$2" art id run dest
-  art=$(curl "${GH[@]}" "https://api.github.com/repos/$REPO/actions/artifacts?name=$name&per_page=100" \
-    | jq -c --arg run "$RUN_FILTER" '[.artifacts[] | select(.expired | not)
-        | select(if $run != "" then (.workflow_run.id|tostring) == $run else .workflow_run.head_branch == "main" end)]
+  local repo="$1" name="$2" engagement="$3" art id run dest branch
+  branch=$(curl "${GH[@]}" "https://api.github.com/repos/$repo" | jq -r .default_branch)
+  art=$(curl "${GH[@]}" "https://api.github.com/repos/$repo/actions/artifacts?name=$name&per_page=100" \
+    | jq -c --arg run "$RUN_FILTER" --arg branch "$branch" '[.artifacts[] | select(.expired | not)
+        | select(if $run != "" then (.workflow_run.id|tostring) == $run else .workflow_run.head_branch == $branch end)]
         | sort_by(.created_at) | last // empty')
-  [[ -n "$art" ]] || { echo "==> No artifact '$name' $( [[ -n "$RUN_FILTER" ]] && echo "in run $RUN_FILTER" || echo "on main"): skipped"; return 0; }
+  [[ -n "$art" ]] || { echo "==> No artifact '$name' in $repo $( [[ -n "$RUN_FILTER" ]] && echo "run $RUN_FILTER" || echo "on $branch"): skipped"; return 0; }
   id=$(echo "$art" | jq -r .id); run=$(echo "$art" | jq -r .workflow_run.id)
   dest="$LAB/downloads/ci/$name-$run"
   if [[ ! -d "$dest" ]]; then
     mkdir -p "$dest"
-    curl "${GH[@]}" -o "$dest.zip" "https://api.github.com/repos/$REPO/actions/artifacts/$id/zip"
+    curl "${GH[@]}" -o "$dest.zip" "https://api.github.com/repos/$repo/actions/artifacts/$id/zip"
     unzip -q -o "$dest.zip" -d "$dest" && rm -f "$dest.zip"
   fi
   CTX_COMMIT=$(echo "$art" | jq -r .workflow_run.head_sha)
   CTX_BRANCH=$(echo "$art" | jq -r .workflow_run.head_branch)
-  CTX_BUILD="github-actions run $run (https://github.com/$REPO/actions/runs/$run)"
-  CTX_URI="https://github.com/$REPO/commit/$CTX_COMMIT"
-  echo "==> $name from run $run, commit ${CTX_COMMIT:0:7} on $CTX_BRANCH ($(echo "$art" | jq -r .created_at))"
+  CTX_BUILD="github-actions run $run (https://github.com/$repo/actions/runs/$run)"
+  CTX_URI="https://github.com/$repo/commit/$CTX_COMMIT"
+  echo "==> $name from $repo run $run, commit ${CTX_COMMIT:0:7} on $CTX_BRANCH ($(echo "$art" | jq -r .created_at))"
   # Static reports sit at the artifact root, DAST ones too; image comparison is not imported
   import_dir "$dest" "$engagement"
 }
 
 rc=0
-fetch appsec-static-reports "CI static" || rc=1
-fetch appsec-dast-reports   "CI DAST"   || rc=1
+if [[ "$STATIC_REPO" == "$REPO" ]]; then
+  fetch "$REPO" appsec-static-reports "CI static" || rc=1   # the lab's own static scans
+else
+  fetch "$STATIC_REPO" appsec-reports "CI static" || rc=1   # the application's own CI
+fi
+fetch "$REPO" appsec-dast-reports "CI DAST" || rc=1
 # Say why each finding closed (fixed, removed, re-identified...), from the
 # Juice Shop fork's history between the previous scan and this one
 echo "==> Explaining closed findings"

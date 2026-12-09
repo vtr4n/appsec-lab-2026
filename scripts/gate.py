@@ -32,6 +32,7 @@ ALWAYS_HIGH = {"gitleaks"}
 LEVEL_OVERRIDE = {"checkov": "medium"}
 GATE_FAILED = 3  # exit code for blocking findings or expired exceptions
 ROOT = None  # set from --root: the scanned source tree
+CWD = None   # set from --cwd: where the scanners ran (default: here)
 
 
 def normalize_uri(uri):
@@ -52,7 +53,7 @@ def normalize_uri(uri):
     if ROOT is None or not uri:
         return uri
     p = pathlib.Path(uri)
-    candidates = [p] if p.is_absolute() else [pathlib.Path.cwd() / p, ROOT / p]
+    candidates = [p] if p.is_absolute() else [(CWD or pathlib.Path.cwd()) / p, ROOT / p]
     for c in candidates:
         try:
             return pathlib.Path(os.path.normpath(c)).relative_to(ROOT).as_posix()
@@ -345,6 +346,8 @@ def main():
     c.add_argument("report_dir"); c.add_argument("baseline")
     c.add_argument("--fail-on", choices=SEVERITIES, default="high")
     c.add_argument("--root", help="scanned source tree, to make file paths relative")
+    c.add_argument("--cwd", help="directory the scanners ran in, when it is not this one "
+                     "(reports made elsewhere, e.g. /home/runner/work/<repo>/<repo> in CI)")
     a = sub.add_parser("accept")
     a.add_argument("report_dir"); a.add_argument("baseline")
     a.add_argument("--reason", required=True)
@@ -353,13 +356,19 @@ def main():
     a.add_argument("--tool"); a.add_argument("--rule")
     a.add_argument("--min-severity", choices=SEVERITIES, default="info")
     a.add_argument("--root", help="scanned source tree, to make file paths relative")
+    a.add_argument("--cwd", help="directory the scanners ran in, when it is not this one "
+                     "(reports made elsewhere, e.g. /home/runner/work/<repo>/<repo> in CI)")
     st = sub.add_parser("stamp")
     st.add_argument("report_dir"); st.add_argument("out_dir")
     st.add_argument("--root", help="scanned source tree, to make file paths relative")
+    st.add_argument("--cwd", help="directory the scanners ran in, when it is not this one "
+                     "(reports made elsewhere, e.g. /home/runner/work/<repo>/<repo> in CI)")
     args = ap.parse_args()
-    global ROOT
+    global ROOT, CWD
     if args.root:
         ROOT = pathlib.Path(args.root).resolve()
+    if getattr(args, "cwd", None):
+        CWD = pathlib.Path(args.cwd)
     sys.exit({"check": cmd_check, "accept": cmd_accept, "stamp": cmd_stamp}[args.cmd](args))
 
 
