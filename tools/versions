@@ -13,15 +13,15 @@ TRIVY_VERSION=0.77.0
 TRIVY_SHA256=c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
 
 # renovate: datasource=github-releases depName=anchore/syft
-SYFT_VERSION=1.57.2
+SYFT_VERSION=1.58.0
 SYFT_SHA256=ad92bd3ec1b94a3df01d4d0aec199afa9c42b72e86da436ff5f837914d32706b
 
 # renovate: datasource=github-releases depName=anchore/grype
-GRYPE_VERSION=0.122.1
+GRYPE_VERSION=0.124.0
 GRYPE_SHA256=f1ba7e2917ee1395618de20a98da0aa7c0fb1788927797651047c50502a37538
 
 # renovate: datasource=github-releases depName=google/osv-scanner
-OSV_SCANNER_VERSION=2.7.1
+OSV_SCANNER_VERSION=2.8.0
 OSV_SCANNER_SHA256=fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
 
 # From zaproxy/zap-admin ZapVersions.xml (<linux> entry)
@@ -33,7 +33,7 @@ ZAP_SHA256=422ef5424c291a6ed7154894e83df3f4e6fbad511465c0ceaf0fc47b0eb24a58
 # renovate: datasource=pypi depName=semgrep
 SEMGREP_VERSION=1.188.0
 # renovate: datasource=pypi depName=checkov
-CHECKOV_VERSION=3.4.14
+CHECKOV_VERSION=3.4.15
 
 
 # DefectDojo (run locally with Podman + docker-compose; see scripts/dojo.sh).
