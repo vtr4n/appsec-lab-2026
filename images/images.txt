@@ -7,8 +7,8 @@
 #   role "compare" = a candidate base image, only reported in the comparison table
 # Digests resolved 2026-12-08 (linux/amd64 is selected at scan time).
 juice-shop        | ghcr.io/vtr4n/juice-shop:renovate-lab | gate
-node-24           | docker.io/library/node:24@sha256:9a870218441ce75f25e49dff2ab2a8eefd47004b77da810b4b51986adf4cffcc | compare
-node-24-slim      | docker.io/library/node:24-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f | compare
-node-24-alpine    | docker.io/library/node:24-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54 | compare
-distroless-node24 | gcr.io/distroless/nodejs24-debian13:latest@sha256:302890bc76ea169db085dfc12110a0a054492d74a8bdf27a62519fbaa1274413 | compare
-chainguard-node   | cgr.dev/chainguard/node:latest@sha256:b294512285f1dac39e1d3413a223dc9e01567d6832ea8a22193a2ac3b0d1e37f | compare
+node-24           | docker.io/library/node:24@sha256:94e2ee3f505eff24c7ce2b866a6df9285f9652c42c9beefd1070ec3effc13e1f | compare
+node-24-slim      | docker.io/library/node:24-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 | compare
+node-24-alpine    | docker.io/library/node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f | compare
+distroless-node24 | gcr.io/distroless/nodejs24-debian13:latest@sha256:51e7a46572a894c9c7be64145d557fc3f9ae167d52b86aa9dcf8daea99d06e55 | compare
+chainguard-node   | cgr.dev/chainguard/node:latest@sha256:c1308166ed3a91b2186b811aefe303719373a1f6a769a21bb2c3856baa131a84 | compare
